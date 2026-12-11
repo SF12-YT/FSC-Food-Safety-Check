@@ -875,8 +875,12 @@
       ? "Remove this shared submission from the pending queue? It will be marked Rejected for the submitter, and the reason will be retained in the audit log."
       : "Delete \"" + itemLabel(item) + "\" from this device? This cannot be undone.")) return;
     if (item.record._foschRemote) {
-      window.FOSCHCloud.adminDeleteSubmission(item.record._remoteId, reason).then(async function () {
-        await refreshRemoteData(); page = "adminDashboard"; render();
+      window.FOSCHCloud.adminDeleteSubmission(item.record._remoteId, reason).then(function () {
+        item.record.status="rejected-cloud";
+        item.record.reviewedAt=new Date().toISOString();
+        item.record.rejectionReason=reason;
+        recordRemoteAdminAudit("Submission deleted",item,reason);
+        page="adminDashboard";render();
       }).catch(function (error) { alert("The shared submission could not be deleted: " + String(error.message || error)); });
       return;
     }
@@ -1028,7 +1032,7 @@
           window.FOSCHApplyCloudApproval(cacheRecord);
         } catch(cacheError) { console.warn("FOSCH could not refresh the approved product media cache:",cacheError); }
       }
-      try { await refreshRemoteData(); } catch(refreshError) { console.warn("FOSCH could not refresh the admin dashboard after image deletion:",refreshError); }
+      /* The updated product photo list is already applied to the in-memory record. */
       page="adminDashboard";render();
       alert(cleanupError
         ?"The image was removed from the product record, but its stored file could not be deleted. "+String(cleanupError.message||cleanupError)
@@ -1124,7 +1128,7 @@
               const cacheRecord=Object.assign({},remotePayload,{status:"approved-cloud",country:country,barcode:barcode});
               try{window.FOSCHApplyCloudApproval(cacheRecord)}catch(cacheError){console.warn("FOSCH local media cache failed:",cacheError)}
             }
-            await refreshRemoteData();page="adminDashboard";render();alert("Official product image published for FOSCH users.");
+            record._remotePayload=remotePayload;if(target.kind==="correction"&&record.suggestedProduct)record.suggestedProduct=remoteProduct;else Object.assign(record,remotePayload);page="adminDashboard";render();alert("Official product image published for FOSCH users.");
           }catch(error){
             product.officialPhoto=previousOfficialPhoto||"";product.officialPhotos=previousOfficialPhotos||[];
             if(target.kind==="correction"&&record.suggestedProduct)record.suggestedProduct=product;
