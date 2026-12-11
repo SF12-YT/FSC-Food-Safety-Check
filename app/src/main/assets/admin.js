@@ -252,7 +252,7 @@
       const remoteProducts = [];
       const remoteCorrections = [];
       (response[0] || []).forEach(function (row) {
-        const payload = row.payload && typeof row.payload === "object" ? row.payload : {};
+        const payload = row.payload && typeof row.payload === "object" ? row.payload : {}; const nestedProduct = payload.suggestedProduct && typeof payload.suggestedProduct === "object" ? payload.suggestedProduct : {}; const mergedNestedProduct = Object.assign({}, nestedProduct, {brand: row.brand || nestedProduct.brand || payload.brand || "", name: row.product_name || nestedProduct.name || payload.name || "", barcode: row.barcode || nestedProduct.barcode || payload.barcode || "", sizeLabel: row.package_size || nestedProduct.sizeLabel || nestedProduct.size || payload.sizeLabel || "", ingredients: row.ingredients || nestedProduct.ingredients || payload.ingredients || "", country: row.country_code || nestedProduct.country || payload.country || ""});
         const record = Object.assign({}, payload, {
           id: "cloud-" + String(row.id),
           _foschRemote: true,
@@ -262,13 +262,13 @@
           status: row.status === "approved" ? "approved-cloud" : (row.status === "rejected" ? "rejected-cloud" : "pending-cloud"),
           rejectionReason: row.rejection_reason || "",
           adminNote: row.admin_note || "",
-          barcode: row.barcode || payload.barcode || "",
-          brand: row.brand || payload.brand || "",
-          name: row.product_name || payload.name || payload.target || "",
-          sizeLabel: row.package_size || payload.sizeLabel || "",
-          ingredients: row.ingredients || payload.ingredients || "",
-          country: row.country_code || payload.country || "",
-          photos: Array.isArray(row.photo_paths) ? row.photo_paths : []
+          barcode: row.barcode || nestedProduct.barcode || payload.barcode || "",
+          brand: row.brand || nestedProduct.brand || payload.brand || "",
+          name: row.product_name || nestedProduct.name || payload.name || payload.target || "",
+          sizeLabel: row.package_size || nestedProduct.sizeLabel || nestedProduct.size || payload.sizeLabel || "",
+          ingredients: row.ingredients || nestedProduct.ingredients || payload.ingredients || "",
+          country: row.country_code || nestedProduct.country || payload.country || "",
+          suggestedProduct: payload.suggestedProduct && typeof payload.suggestedProduct === "object" ? mergedNestedProduct : payload.suggestedProduct, photos: Array.isArray(row.photo_paths) ? row.photo_paths : []
         });
         if (row.submission_type === "product") remoteProducts.push(record);
         else remoteCorrections.push(record);
@@ -690,7 +690,7 @@
         "<label for=\"adminEditName\">Product name</label><input id=\"adminEditName\" class=\"field\" value=\"" + esc(product.name || "") + "\" required>" +
         "<label for=\"adminEditBarcode\">Barcode</label><input id=\"adminEditBarcode\" class=\"field\" value=\"" + esc(product.barcode || record.barcode || "") + "\">" +
         "<label for=\"adminEditSize\">Package size</label><input id=\"adminEditSize\" class=\"field\" value=\"" + esc(product.sizeLabel || product.size || "") + "\">" +
-        "<label for=\"adminEditIngredients\">Ingredients</label><textarea id=\"adminEditIngredients\" class=\"field\" rows=\"5\">" + esc(product.ingredients || "") + "</textarea>" +
+        "<label for=\"adminEditIngredients\">Ingredients</label><textarea id=\"adminEditIngredients\" class=\"field\" rows=\"5\">" + esc(product.ingredients || "") + "</textarea><small>Replace the complete ingredient list with the full wording from the label.</small>" +
         "<label for=\"adminEditOrigin\">Produced in / Made in</label><input id=\"adminEditOrigin\" class=\"field\" value=\"" + esc(product.producedIn || "") + "\">" +
         "<label for=\"adminEditOriginPercentage\">Country-of-origin percentage</label><input id=\"adminEditOriginPercentage\" class=\"field\" value=\"" + esc(product.producedInPercentage == null ? "" : product.producedInPercentage) + "\">" +
         nutritionEditorMarkup(product)
@@ -771,6 +771,24 @@
     edit(card.getAttribute("data-fosch-admin-open-kind"), card.getAttribute("data-fosch-admin-open-id"));
   }, true);
 
+  function recordRemoteAdminAudit(action,item,reason){
+    const at=new Date().toISOString();
+    remoteAuditLog.unshift({id:"optimistic-"+at,at:at,actor:DEFAULT_EMAIL,action:action,recordLabel:item&&item.record?String(item.record.client_record_id||item.id||""):"",reason:String(reason||""),details:""});
+    remoteAuditLog=remoteAuditLog.slice(0,500);
+  }
+  function applyRemoteReviewResult(item,status,reason){
+    const record=item.record,at=new Date().toISOString();
+    record.status=status==="approved"?"approved-cloud":"rejected-cloud";
+    record.reviewedAt=at;
+    record.rejectionReason=status==="rejected"?String(reason||""):"";
+    record.adminNote=status==="approved"?String(reason||""):"";
+    recordRemoteAdminAudit(status==="approved"?"Submission approved":"Submission rejected",item,reason);
+    if(status==="approved"&&typeof window.FOSCHApplyCloudApproval==="function"){
+      try{window.FOSCHApplyCloudApproval(record)}catch(error){console.warn("FOSCH could not update the local approved product index:",error)}
+    }
+    page="adminDashboard";
+    render();
+  }
   function approve(kind, id) {
     if (!requireAdmin()) return;
     const item = findItem(kind, id);
@@ -787,8 +805,8 @@
       window.FOSCHCloud.adminUpdateSubmission(item.record._remoteId, {
         status: "approved", admin_note: String(note).trim(), rejection_reason: "",
         audit_action: "submission_approved"
-      }, String(note).trim()).then(async function () {
-        await refreshRemoteData(); page = "adminDashboard"; render();
+      }, String(note).trim()).then(function () {
+        applyRemoteReviewResult(item,"approved",String(note).trim());
       }).catch(function (error) { alert("The shared submission could not be approved: " + String(error.message || error)); });
       return;
     }
@@ -822,8 +840,8 @@
     if (item.record._foschRemote) {
       window.FOSCHCloud.adminUpdateSubmission(item.record._remoteId, {
         status: "rejected", rejection_reason: reason, audit_action: "submission_rejected"
-      }, reason).then(async function () {
-        await refreshRemoteData(); page = "adminDashboard"; render();
+      }, reason).then(function () {
+        applyRemoteReviewResult(item,"rejected",reason);
       }).catch(function (error) { alert("The shared submission could not be rejected: " + String(error.message || error)); });
       return;
     }
@@ -903,13 +921,13 @@
       product.barcode = String((document.getElementById("adminEditBarcode") || {}).value || "").trim();
       product.sizeLabel = String((document.getElementById("adminEditSize") || {}).value || "").trim();
       product.ingredients = String((document.getElementById("adminEditIngredients") || {}).value || "").trim();
-      product.producedIn = String((document.getElementById("adminEditOrigin") || {}).value || "").trim();
+      product.producedIn = String((document.getElementById("adminEditOrigin") || {}).value || "").trim(); product.producedInCountries = typeof window.FOSCHParseProducedInCountries === "function" ? window.FOSCHParseProducedInCountries(product.producedIn) : [];
       product.producedInPercentage = String((document.getElementById("adminEditOriginPercentage") || {}).value || "").trim();
       product.nutritionInfo = readAdminNutritionFromForm();
       if (item.kind === "correction") record.suggestedProduct = product;
       Object.assign(record, { brand: product.brand, name: product.name, barcode: product.barcode, sizeLabel: product.sizeLabel, ingredients: product.ingredients });
       if (item.kind !== "correction") {
-        record.producedIn = product.producedIn;
+        record.producedIn = product.producedIn; record.producedInCountries = product.producedInCountries;
         record.producedInPercentage = product.producedInPercentage;
         record.nutritionInfo = product.nutritionInfo;
       }
@@ -926,20 +944,20 @@
       if (structured) {
         const product = record.suggestedProduct || record;
         Object.assign(changes, {
-          brand: record.brand, product_name: record.name, barcode: record.barcode,
-          package_size: record.sizeLabel, ingredients: record.ingredients
+          brand: product.brand, product_name: product.name, barcode: product.barcode,
+          package_size: product.sizeLabel, ingredients: product.ingredients
         });
         if (item.kind === "correction" && payload.suggestedProduct) {
           payload.suggestedProduct = Object.assign({}, payload.suggestedProduct, {
             brand: product.brand, name: product.name, barcode: product.barcode,
             sizeLabel: product.sizeLabel, ingredients: product.ingredients, producedIn: product.producedIn,
-            producedInPercentage: product.producedInPercentage, nutritionInfo: product.nutritionInfo
+            producedInCountries: product.producedInCountries, producedInPercentage: product.producedInPercentage, nutritionInfo: product.nutritionInfo
           });
         } else {
           Object.assign(payload, {
             brand: product.brand, name: product.name, barcode: product.barcode,
             sizeLabel: product.sizeLabel, ingredients: product.ingredients, producedIn: product.producedIn,
-            producedInPercentage: product.producedInPercentage, nutritionInfo: product.nutritionInfo
+            producedInCountries: product.producedInCountries, producedInPercentage: product.producedInPercentage, nutritionInfo: product.nutritionInfo
           });
         }
       } else {
@@ -948,8 +966,9 @@
       }
       changes.payload = payload;
       changes.audit_action = "submission_edited";
-      window.FOSCHCloud.adminUpdateSubmission(record._remoteId, changes, reason).then(async function () {
-        await refreshRemoteData();
+      window.FOSCHCloud.adminUpdateSubmission(record._remoteId, changes, reason).then(function () {
+        record._remotePayload=payload;
+        recordRemoteAdminAudit("Submission edited",item,reason);
         editingRef = null; page = "adminDashboard"; render();
       }).catch(function (error) {
         alert("The shared submission could not be saved: " + String(error.message || error));
