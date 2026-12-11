@@ -23,10 +23,15 @@
     {key:"polyunsaturated",label:"Polyunsaturated",parent:"fatTotal"},{key:"monounsaturated",label:"Monounsaturated",parent:"fatTotal"},
     {key:"carbohydrate",label:"Carbohydrate"},{key:"sugars",label:"Sugar",subsectionLabel:"Sugar breakdown"},{key:"naturalSugar",label:"Natural Sugar",parent:"sugars"},{key:"addedSugar",label:"Added Sugar",parent:"sugars"},
     {key:"lactose",label:"Lactose",parent:"sugars"},{key:"galactose",label:"Galactose",parent:"sugars"},{key:"dietaryFibre",label:"Dietary fibre"},{key:"prebioticFibre",label:"Prebiotic fibre"},
-    {key:"cholesterol",label:"Cholesterol"},{key:"sodium",label:"Sodium"},{key:"potassium",label:"Potassium"},{key:"calcium",label:"Calcium"},
-    {key:"phosphorus",label:"Phosphorus"},{key:"magnesium",label:"Magnesium"},{key:"iodine",label:"Iodine"},{key:"caffeine",label:"Caffeine"},
-    {key:"vitaminB2",label:"Vitamin B2"},{key:"vitaminB5",label:"Vitamin B5"},{key:"vitaminB12",label:"Vitamin B12"},{key:"vitaminC",label:"Vitamin C"},
-    {key:"liveCultures",label:"Live cultures",noDI:true}
+    {key:"cholesterol",label:"Cholesterol"},{key:"mineralsGroup",label:"Minerals",groupTitle:true},
+    {key:"sodium",label:"Sodium",parent:"mineralsGroup"},{key:"potassium",label:"Potassium",parent:"mineralsGroup"},{key:"calcium",label:"Calcium",parent:"mineralsGroup"},
+    {key:"phosphorus",label:"Phosphorus",parent:"mineralsGroup"},{key:"magnesium",label:"Magnesium",parent:"mineralsGroup"},{key:"iron",label:"Iron",parent:"mineralsGroup"},
+    {key:"zinc",label:"Zinc",parent:"mineralsGroup"},{key:"copper",label:"Copper",parent:"mineralsGroup"},{key:"manganese",label:"Manganese",parent:"mineralsGroup"},
+    {key:"selenium",label:"Selenium",parent:"mineralsGroup"},{key:"iodine",label:"Iodine",parent:"mineralsGroup"},{key:"caffeine",label:"Caffeine"},
+    {key:"vitaminB2",label:"Vitamin B2 (Riboflavin)"},{key:"vitaminB5",label:"Vitamin B5 (Pantothenic acid)"},{key:"vitaminB12",label:"Vitamin B12"},{key:"vitaminC",label:"Vitamin C"},
+    {key:"additionalComponents",label:"Additional nutritional components",groupTitle:true},{key:"taurine",label:"Taurine",parent:"additionalComponents"},{key:"glucuronolactone",label:"Glucuronolactone",parent:"additionalComponents"},
+    {key:"plantExtracts",label:"Plant extracts",groupTitle:true},{key:"gingerExtract",label:"Ginger extract",parent:"plantExtracts"},{key:"greenTeaExtract",label:"Green tea extract",parent:"plantExtracts"},{key:"guaranaSeedExtract",label:"Guarana seed extract",parent:"plantExtracts"},
+    {key:"microorganisms",label:"Cultures / microorganisms",groupTitle:true},{key:"liveCultures",label:"Live cultures",parent:"microorganisms",noDI:true},{key:"probioticStrains",label:"Probiotic strains / microorganisms",parent:"microorganisms",noDI:true}
   ];
   function formatAdminDateTime(value){
     const date=value instanceof Date?value:new Date(value);
@@ -39,7 +44,7 @@
   }
   function nutritionProduct(record){return record&&record.suggestedProduct&&typeof record.suggestedProduct==="object"?record.suggestedProduct:(record||{});}
   function normaliseAdminMicrogramUnitText(value){
-    return String(value==null?"":value).replace(/\b(?:mcg|ug|micrograms?|microgrammes?)\b/gi,"µg").replace(/[μµ]\s*g\b/gi,"µg");
+    return String(value==null?"":value).replace(/(^|[^A-Za-z])(?:mcg|ug|micrograms?|microgrammes?)\b/gi,"$1µg").replace(/[μµ]\s*g\b/gi,"µg");
   }
   function normaliseAdminQuantityValues(value){
     const result={...(value&&typeof value==="object"&&!Array.isArray(value)?value:{})};
@@ -57,10 +62,10 @@
     return !!(String(n.perServing[f.key]||"").trim()||String(n.dailyIntakePerServing[f.key]||"").trim()||String(n.per100g[f.key]||"").trim());
   }
   function adminNutritionViewRow(f,n){
-    return "<div class=\"admin-nutrition-row\"><b class=\""+(f.parent?"admin-sub-nutrient":"admin-parent-nutrient")+"\">"+esc(f.label)+"</b><span>"+esc(n.perServing[f.key]||"—")+"</span><span>"+(f.noDI?"Not applicable":esc(n.dailyIntakePerServing[f.key]||"—"))+"</span><span>"+esc(n.per100g[f.key]||"—")+"</span></div>";
+    if(f.groupTitle)return "<div class=\"admin-nutrition-group-heading\" style=\"grid-column:1/-1;font-weight:750;padding:6px 2px;color:var(--muted)\">"+esc(f.label)+"</div>"; return "<div class=\"admin-nutrition-row\"><b class=\""+(f.parent?"admin-sub-nutrient":"admin-parent-nutrient")+"\">"+esc(f.label)+"</b><span>"+esc(n.perServing[f.key]||"—")+"</span><span>"+(f.noDI?"Not applicable":esc(n.dailyIntakePerServing[f.key]||"—"))+"</span><span>"+esc(n.per100g[f.key]||"—")+"</span></div>";
   }
   function adminNutritionEditRow(f,n){
-    return "<div class=\"admin-nutrition-edit-row\"><b class=\""+(f.parent?"admin-sub-nutrient":"admin-parent-nutrient")+"\">"+esc(f.label)+"</b>"+
+    if(f.groupTitle)return "<div class=\"admin-nutrition-group-heading\" style=\"grid-column:1/-1;font-weight:750;padding:6px 2px;color:var(--muted)\">"+esc(f.label)+"</div>"; return "<div class=\"admin-nutrition-edit-row\"><b class=\""+(f.parent?"admin-sub-nutrient":"admin-parent-nutrient")+"\">"+esc(f.label)+"</b>"+
       "<input class=\"field\" id=\"adminNutritionServing_"+f.key+"\" aria-label=\""+esc(f.label)+" per serving\" value=\""+esc(n.perServing[f.key]||"")+"\" placeholder=\"Per serving\">"+
       "<input class=\"field\" id=\"adminNutritionDI_"+f.key+"\" aria-label=\""+esc(f.label)+" daily intake\" value=\""+esc(n.dailyIntakePerServing[f.key]||"")+"\" placeholder=\""+(f.noDI?"Not applicable":"% DI")+"\" "+(f.noDI?"disabled":"")+">"+
       "<input class=\"field\" id=\"adminNutrition100g_"+f.key+"\" aria-label=\""+esc(f.label)+" per 100 g\" value=\""+esc(n.per100g[f.key]||"")+"\" placeholder=\"Per 100 g\"></div>";
@@ -252,7 +257,7 @@
       const remoteProducts = [];
       const remoteCorrections = [];
       (response[0] || []).forEach(function (row) {
-        const payload = row.payload && typeof row.payload === "object" ? row.payload : {}; const nestedProduct = payload.suggestedProduct && typeof payload.suggestedProduct === "object" ? payload.suggestedProduct : {}; const mergedNestedProduct = Object.assign({}, nestedProduct, {brand: row.brand || nestedProduct.brand || payload.brand || "", name: row.product_name || nestedProduct.name || payload.name || "", barcode: row.barcode || nestedProduct.barcode || payload.barcode || "", sizeLabel: row.package_size || nestedProduct.sizeLabel || nestedProduct.size || payload.sizeLabel || "", ingredients: row.ingredients || nestedProduct.ingredients || payload.ingredients || "", country: row.country_code || nestedProduct.country || payload.country || ""});
+        const payload = row.payload && typeof row.payload === "object" ? row.payload : {}; const nestedProduct = payload.suggestedProduct && typeof payload.suggestedProduct === "object" ? payload.suggestedProduct : {}; const mergedNestedProduct = Object.assign({}, nestedProduct, {brand: row.brand || nestedProduct.brand || payload.brand || "", name: row.product_name || nestedProduct.name || payload.name || "", barcode: row.barcode || nestedProduct.barcode || payload.barcode || "", sizeLabel: row.package_size || nestedProduct.sizeLabel || nestedProduct.size || payload.sizeLabel || "", packageCount: nestedProduct.packageCount != null ? nestedProduct.packageCount : (typeof window.FOSCHParsePackageCount === "function" ? window.FOSCHParsePackageCount(row.package_size || nestedProduct.sizeLabel || nestedProduct.size || payload.sizeLabel || "") : null), ingredients: row.ingredients || nestedProduct.ingredients || payload.ingredients || "", country: row.country_code || nestedProduct.country || payload.country || ""});
         const record = Object.assign({}, payload, {
           id: "cloud-" + String(row.id),
           _foschRemote: true,
@@ -266,6 +271,7 @@
           brand: row.brand || nestedProduct.brand || payload.brand || "",
           name: row.product_name || nestedProduct.name || payload.name || payload.target || "",
           sizeLabel: row.package_size || nestedProduct.sizeLabel || nestedProduct.size || payload.sizeLabel || "",
+          packageCount: mergedNestedProduct.packageCount,
           ingredients: row.ingredients || nestedProduct.ingredients || payload.ingredients || "",
           country: row.country_code || nestedProduct.country || payload.country || "",
           suggestedProduct: payload.suggestedProduct && typeof payload.suggestedProduct === "object" ? mergedNestedProduct : payload.suggestedProduct, photos: Array.isArray(row.photo_paths) ? row.photo_paths : []
@@ -923,13 +929,13 @@
       product.brand = String((document.getElementById("adminEditBrand") || {}).value || "").trim();
       product.name = String((document.getElementById("adminEditName") || {}).value || "").trim();
       product.barcode = String((document.getElementById("adminEditBarcode") || {}).value || "").trim();
-      product.sizeLabel = String((document.getElementById("adminEditSize") || {}).value || "").trim();
+      product.sizeLabel = String((document.getElementById("adminEditSize") || {}).value || "").trim(); product.packageCount = typeof window.FOSCHParsePackageCount === "function" ? window.FOSCHParsePackageCount(product.sizeLabel) : null;
       product.ingredients = String((document.getElementById("adminEditIngredients") || {}).value || "").trim();
       product.producedIn = String((document.getElementById("adminEditOrigin") || {}).value || "").trim(); product.producedInCountries = typeof window.FOSCHParseProducedInCountries === "function" ? window.FOSCHParseProducedInCountries(product.producedIn) : [];
       product.producedInPercentage = String((document.getElementById("adminEditOriginPercentage") || {}).value || "").trim();
       product.nutritionInfo = readAdminNutritionFromForm();
       if (item.kind === "correction") record.suggestedProduct = product;
-      Object.assign(record, { brand: product.brand, name: product.name, barcode: product.barcode, sizeLabel: product.sizeLabel, ingredients: product.ingredients });
+      Object.assign(record, { brand: product.brand, name: product.name, barcode: product.barcode, sizeLabel: product.sizeLabel, packageCount: product.packageCount, ingredients: product.ingredients });
       if (item.kind !== "correction") {
         record.producedIn = product.producedIn; record.producedInCountries = product.producedInCountries;
         record.producedInPercentage = product.producedInPercentage;
@@ -954,13 +960,13 @@
         if (item.kind === "correction" && payload.suggestedProduct) {
           payload.suggestedProduct = Object.assign({}, payload.suggestedProduct, {
             brand: product.brand, name: product.name, barcode: product.barcode,
-            sizeLabel: product.sizeLabel, ingredients: product.ingredients, producedIn: product.producedIn,
+            sizeLabel: product.sizeLabel, packageCount: product.packageCount, ingredients: product.ingredients, producedIn: product.producedIn,
             producedInCountries: product.producedInCountries, producedInPercentage: product.producedInPercentage, nutritionInfo: product.nutritionInfo
           });
         } else {
           Object.assign(payload, {
             brand: product.brand, name: product.name, barcode: product.barcode,
-            sizeLabel: product.sizeLabel, ingredients: product.ingredients, producedIn: product.producedIn,
+            sizeLabel: product.sizeLabel, packageCount: product.packageCount, ingredients: product.ingredients, producedIn: product.producedIn,
             producedInCountries: product.producedInCountries, producedInPercentage: product.producedInPercentage, nutritionInfo: product.nutritionInfo
           });
         }
