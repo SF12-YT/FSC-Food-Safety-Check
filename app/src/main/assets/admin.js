@@ -23,17 +23,20 @@
     {key:"polyunsaturated",label:"Polyunsaturated",parent:"fatTotal"},{key:"monounsaturated",label:"Monounsaturated",parent:"fatTotal"},
     {key:"carbohydrate",label:"Carbohydrate"},{key:"sugars",label:"Sugar",subsectionLabel:"Sugar breakdown"},{key:"naturalSugar",label:"Natural Sugar",parent:"sugars"},{key:"addedSugar",label:"Added Sugar",parent:"sugars"},
     {key:"lactose",label:"Lactose",parent:"sugars"},{key:"galactose",label:"Galactose",parent:"sugars"},{key:"dietaryFibre",label:"Dietary fibre"},{key:"prebioticFibre",label:"Prebiotic fibre"},
-    {key:"cholesterol",label:"Cholesterol"},{key:"sodium",label:"Sodium"},{key:"potassium",label:"Potassium"},{key:"calcium",label:"Calcium"},
-    {key:"phosphorus",label:"Phosphorus"},{key:"magnesium",label:"Magnesium"},{key:"iron",label:"Iron"},{key:"zinc",label:"Zinc"},
-    {key:"iodine",label:"Iodine",microgram:true},{key:"caffeine",label:"Caffeine"},
+    {key:"cholesterol",label:"Cholesterol"},
+    {key:"sodium",label:"Sodium",category:"Minerals"},{key:"potassium",label:"Potassium",category:"Minerals"},{key:"calcium",label:"Calcium",category:"Minerals"},
+    {key:"phosphorus",label:"Phosphorus",category:"Minerals"},{key:"magnesium",label:"Magnesium",category:"Minerals"},{key:"iron",label:"Iron",category:"Minerals"},{key:"zinc",label:"Zinc",category:"Minerals"},
+    {key:"copper",label:"Copper",category:"Minerals"},{key:"manganese",label:"Manganese",category:"Minerals"},{key:"selenium",label:"Selenium",category:"Minerals",microgram:true},{key:"iodine",label:"Iodine",microgram:true,category:"Minerals"},{key:"caffeine",label:"Caffeine"},
     {key:"vitaminA",label:"Vitamin A",category:"Vitamins",microgram:true},{key:"vitaminB1",label:"Vitamin B1 (Thiamin)",category:"Vitamins"},
     {key:"vitaminB2",label:"Vitamin B2 (Riboflavin)",category:"Vitamins"},{key:"vitaminB3",label:"Vitamin B3 (Niacin)",category:"Vitamins"},
-    {key:"vitaminB5",label:"Vitamin B5",category:"Vitamins"},{key:"vitaminB6",label:"Vitamin B6",category:"Vitamins"},
+    {key:"vitaminB5",label:"Vitamin B5 (Pantothenic acid)",category:"Vitamins"},{key:"vitaminB6",label:"Vitamin B6",category:"Vitamins"},
     {key:"vitaminB9",label:"Vitamin B9 (Folate)",category:"Vitamins",microgram:true},{key:"vitaminB12",label:"Vitamin B12",category:"Vitamins",microgram:true},
     {key:"vitaminC",label:"Vitamin C",category:"Vitamins"},{key:"vitaminD",label:"Vitamin D",category:"Vitamins",microgram:true},
     {key:"vitaminE",label:"Vitamin E",category:"Vitamins"},{key:"vitaminK",label:"Vitamin K",category:"Vitamins",microgram:true},
     {key:"biotin",label:"Biotin (B7)",category:"Vitamins",microgram:true},
-    {key:"liveCultures",label:"Live cultures",noDI:true}
+    {key:"taurine",label:"Taurine",category:"Additional components"},{key:"glucuronolactone",label:"Glucuronolactone",category:"Additional components"},
+    {key:"gingerExtract",label:"Ginger extract",category:"Plant extracts"},{key:"greenTeaExtract",label:"Green tea extract",category:"Plant extracts"},{key:"guaranaSeedExtract",label:"Guarana seed extract",category:"Plant extracts"},
+    {key:"liveCultures",label:"Live cultures",noDI:true,category:"Cultures / microorganisms"},{key:"probioticStrains",label:"Probiotic strains / microorganisms",noDI:true,category:"Cultures / microorganisms"}
   ];
   function formatAdminDateTime(value){
     const date=value instanceof Date?value:new Date(value);
@@ -46,7 +49,7 @@
   }
   function nutritionProduct(record){return record&&record.suggestedProduct&&typeof record.suggestedProduct==="object"?record.suggestedProduct:(record||{});}
   function normaliseAdminMicrogramUnitText(value){
-    return String(value==null?"":value).replace(/\b(?:mcg|ug|micrograms?|microgrammes?)\b/gi,"µg").replace(/[μµ]\s*g\b/gi,"µg");
+    return String(value==null?"":value).replace(/(^|[^A-Za-z])(?:mcg|ug|micrograms?|microgrammes?)\b/gi,"$1µg").replace(/[μµ]\s*g\b/gi,"µg");
   }
   function normaliseAdminQuantityValues(value){
     const result={...(value&&typeof value==="object"&&!Array.isArray(value)?value:{})};
@@ -269,6 +272,13 @@
       const remoteCorrections = [];
       (response[0] || []).forEach(function (row) {
         const payload = row.payload && typeof row.payload === "object" ? row.payload : {};
+        const nestedProduct = payload.suggestedProduct && typeof payload.suggestedProduct === "object" ? payload.suggestedProduct : {};
+        const nestedField = (rowValue, nestedValue, payloadValue) => rowValue !== null && rowValue !== undefined ? rowValue : (nestedValue !== null && nestedValue !== undefined ? nestedValue : (payloadValue !== null && payloadValue !== undefined ? payloadValue : ""));
+        const mergedNestedProduct = Object.assign({}, nestedProduct, {
+          brand: nestedField(row.brand, nestedProduct.brand, payload.brand), name: nestedField(row.product_name, nestedProduct.name, payload.name),
+          barcode: nestedField(row.barcode, nestedProduct.barcode, payload.barcode), sizeLabel: nestedField(row.package_size, nestedProduct.sizeLabel || nestedProduct.size, payload.sizeLabel),
+          ingredients: nestedField(row.ingredients, nestedProduct.ingredients, payload.ingredients), country: nestedField(row.country_code, nestedProduct.country, payload.country)
+        });
         const record = Object.assign({}, payload, {
           id: "cloud-" + String(row.id),
           _foschRemote: true,
@@ -278,13 +288,16 @@
           status: row.status === "approved" ? "approved-cloud" : (row.status === "rejected" ? "rejected-cloud" : "pending-cloud"),
           rejectionReason: row.rejection_reason || "",
           adminNote: row.admin_note || "",
-          barcode: row.barcode || payload.barcode || "",
-          brand: row.brand || payload.brand || "",
-          name: row.product_name || payload.name || payload.target || "",
-          sizeLabel: row.package_size || payload.sizeLabel || "",
-          ingredients: row.ingredients || payload.ingredients || "",
-          cultures: payload.cultures || "",
-          country: row.country_code || payload.country || "",
+          barcode: nestedField(row.barcode, nestedProduct.barcode, payload.barcode),
+          brand: nestedField(row.brand, nestedProduct.brand, payload.brand),
+          name: nestedField(row.product_name, nestedProduct.name, payload.name || payload.target),
+          sizeLabel: nestedField(row.package_size, nestedProduct.sizeLabel || nestedProduct.size, payload.sizeLabel),
+          packageCount: nestedProduct.packageCount != null ? nestedProduct.packageCount : (typeof window.FOSCHParsePackageCount === "function" ? window.FOSCHParsePackageCount(nestedField(row.package_size, nestedProduct.sizeLabel || nestedProduct.size, payload.sizeLabel)) : null),
+          ingredients: nestedField(row.ingredients, nestedProduct.ingredients, payload.ingredients),
+          cultures: nestedField(null, nestedProduct.cultures, payload.cultures),
+          country: nestedField(row.country_code, nestedProduct.country, payload.country),
+          producedInCountries: Array.isArray(nestedProduct.producedInCountries) ? nestedProduct.producedInCountries : (Array.isArray(payload.producedInCountries) ? payload.producedInCountries : []),
+          suggestedProduct: payload.suggestedProduct && typeof payload.suggestedProduct === "object" ? mergedNestedProduct : payload.suggestedProduct,
           photos: Array.isArray(row.photo_paths) ? row.photo_paths : []
         });
         if (row.submission_type === "product") remoteProducts.push(record);
@@ -708,7 +721,7 @@
         "<label for=\"adminEditName\">Product name</label><input id=\"adminEditName\" class=\"field\" value=\"" + esc(product.name || "") + "\" required>" +
         "<label for=\"adminEditBarcode\">Barcode</label><input id=\"adminEditBarcode\" class=\"field\" value=\"" + esc(product.barcode || record.barcode || "") + "\">" +
         "<label for=\"adminEditSize\">Package size</label><input id=\"adminEditSize\" class=\"field\" value=\"" + esc(product.sizeLabel || product.size || "") + "\">" +
-        "<label for=\"adminEditIngredients\">Ingredients</label><textarea id=\"adminEditIngredients\" class=\"field\" rows=\"5\">" + esc(product.ingredients || "") + "</textarea>" +
+        "<label for=\"adminEditIngredients\">Ingredients</label><textarea id=\"adminEditIngredients\" class=\"field\" rows=\"5\">" + esc(product.ingredients || "") + "</textarea><small>Replace the complete ingredient list with the full wording from the label.</small>" +
         "<label for=\"adminEditCultures\">Cultures / microorganisms</label><textarea id=\"adminEditCultures\" class=\"field\" rows=\"2\">" + esc(product.cultures || "") + "</textarea>" +
         "<label for=\"adminEditOrigin\">Produced in / Made in</label><input id=\"adminEditOrigin\" class=\"field\" value=\"" + esc(product.producedIn || "") + "\">" +
         "<label for=\"adminEditOriginPercentage\">Country-of-origin percentage</label><input id=\"adminEditOriginPercentage\" class=\"field\" value=\"" + esc(product.producedInPercentage == null ? "" : product.producedInPercentage) + "\">" +
@@ -790,6 +803,24 @@
     edit(card.getAttribute("data-fosch-admin-open-kind"), card.getAttribute("data-fosch-admin-open-id"));
   }, true);
 
+  function recordRemoteAdminAudit(action,item,reason){
+    const at=new Date().toISOString();
+    remoteAuditLog.unshift({id:"optimistic-"+at,at:at,actor:DEFAULT_EMAIL,action:action,recordLabel:item&&item.record?String(item.record.client_record_id||item.id||""):"",reason:String(reason||""),details:""});
+    remoteAuditLog=remoteAuditLog.slice(0,500);
+  }
+  function applyRemoteReviewResult(item,status,reason){
+    const record=item.record,at=new Date().toISOString();
+    record.status=status==="approved"?"approved-cloud":"rejected-cloud";
+    record.reviewedAt=at;
+    record.rejectionReason=status==="rejected"?String(reason||""):"";
+    record.adminNote=status==="approved"?String(reason||""):"";
+    recordRemoteAdminAudit(status==="approved"?"Submission approved":"Submission rejected",item,reason);
+    if(status==="approved"&&typeof window.FOSCHApplyCloudApproval==="function"){
+      try{window.FOSCHApplyCloudApproval(record)}catch(error){console.warn("FOSCH could not update the local approved product index:",error)}
+    }
+    page="adminDashboard";
+    render();
+  }
   function approve(kind, id) {
     if (!requireAdmin()) return;
     const item = findItem(kind, id);
@@ -814,7 +845,7 @@
         } catch (error) {
           cleanupError = String(error && error.message || error);
         }
-        await refreshRemoteData(); page = "adminDashboard"; render();
+        applyRemoteReviewResult(item,"approved",String(note).trim());
         if (cleanupError) alert("The submission was approved, but its private evidence photos could not yet be deleted. " + cleanupError);
       }).catch(function (error) { alert("The shared submission could not be approved: " + String(error.message || error)); });
       return;
@@ -849,8 +880,8 @@
     if (item.record._foschRemote) {
       window.FOSCHCloud.adminUpdateSubmission(item.record._remoteId, {
         status: "rejected", rejection_reason: reason, audit_action: "submission_rejected"
-      }, reason).then(async function () {
-        await refreshRemoteData(); page = "adminDashboard"; render();
+      }, reason).then(function () {
+        applyRemoteReviewResult(item,"rejected",reason);
       }).catch(function (error) { alert("The shared submission could not be rejected: " + String(error.message || error)); });
       return;
     }
@@ -884,8 +915,9 @@
       ? "Remove this shared submission from the pending queue? It will be marked Rejected for the submitter, and the reason will be retained in the audit log."
       : "Delete \"" + itemLabel(item) + "\" from this device? This cannot be undone.")) return;
     if (item.record._foschRemote) {
-      window.FOSCHCloud.adminDeleteSubmission(item.record._remoteId, reason).then(async function () {
-        await refreshRemoteData(); page = "adminDashboard"; render();
+      window.FOSCHCloud.adminDeleteSubmission(item.record._remoteId, reason).then(function () {
+        item.record.status="rejected-cloud";item.record.reviewedAt=new Date().toISOString();item.record.rejectionReason=reason;
+        recordRemoteAdminAudit("Submission deleted",item,reason);page="adminDashboard";render();
       }).catch(function (error) { alert("The shared submission could not be deleted: " + String(error.message || error)); });
       return;
     }
@@ -929,15 +961,19 @@
       product.name = String((document.getElementById("adminEditName") || {}).value || "").trim();
       product.barcode = String((document.getElementById("adminEditBarcode") || {}).value || "").trim();
       product.sizeLabel = String((document.getElementById("adminEditSize") || {}).value || "").trim();
+      product.packageCount = typeof window.FOSCHParsePackageCount === "function" ? window.FOSCHParsePackageCount(product.sizeLabel) : null;
       product.ingredients = String((document.getElementById("adminEditIngredients") || {}).value || "").trim();
       product.cultures = String((document.getElementById("adminEditCultures") || {}).value || "").trim();
       product.producedIn = String((document.getElementById("adminEditOrigin") || {}).value || "").trim();
+      product.producedInCountries = typeof window.FOSCHParseProducedInCountries === "function" ? window.FOSCHParseProducedInCountries(product.producedIn) : [];
       product.producedInPercentage = String((document.getElementById("adminEditOriginPercentage") || {}).value || "").trim();
       product.nutritionInfo = readAdminNutritionFromForm();
       if (item.kind === "correction") record.suggestedProduct = product;
-      Object.assign(record, { brand: product.brand, name: product.name, barcode: product.barcode, sizeLabel: product.sizeLabel, ingredients: product.ingredients, cultures: product.cultures });
+      Object.assign(record, { brand: product.brand, name: product.name, barcode: product.barcode, sizeLabel: product.sizeLabel, packageCount: product.packageCount, ingredients: product.ingredients, cultures: product.cultures });
       if (item.kind !== "correction") {
         record.producedIn = product.producedIn;
+        record.producedInCountries = product.producedInCountries;
+        record.packageCount = product.packageCount;
         record.producedInPercentage = product.producedInPercentage;
         record.nutritionInfo = product.nutritionInfo;
       }
@@ -954,20 +990,20 @@
       if (structured) {
         const product = record.suggestedProduct || record;
         Object.assign(changes, {
-          brand: record.brand, product_name: record.name, barcode: record.barcode,
-          package_size: record.sizeLabel, ingredients: record.ingredients
+          brand: product.brand, product_name: product.name, barcode: product.barcode,
+          package_size: product.sizeLabel, ingredients: product.ingredients
         });
         if (item.kind === "correction" && payload.suggestedProduct) {
           payload.suggestedProduct = Object.assign({}, payload.suggestedProduct, {
             brand: product.brand, name: product.name, barcode: product.barcode,
-            sizeLabel: product.sizeLabel, ingredients: product.ingredients, cultures: product.cultures, producedIn: product.producedIn,
-            producedInPercentage: product.producedInPercentage, nutritionInfo: product.nutritionInfo
+            sizeLabel: product.sizeLabel, packageCount: product.packageCount, ingredients: product.ingredients, cultures: product.cultures, producedIn: product.producedIn,
+            producedInCountries: product.producedInCountries, producedInPercentage: product.producedInPercentage, nutritionInfo: product.nutritionInfo
           });
         } else {
           Object.assign(payload, {
             brand: product.brand, name: product.name, barcode: product.barcode,
-            sizeLabel: product.sizeLabel, ingredients: product.ingredients, cultures: product.cultures, producedIn: product.producedIn,
-            producedInPercentage: product.producedInPercentage, nutritionInfo: product.nutritionInfo
+            sizeLabel: product.sizeLabel, packageCount: product.packageCount, ingredients: product.ingredients, cultures: product.cultures, producedIn: product.producedIn,
+            producedInCountries: product.producedInCountries, producedInPercentage: product.producedInPercentage, nutritionInfo: product.nutritionInfo
           });
         }
       } else {
@@ -976,8 +1012,9 @@
       }
       changes.payload = payload;
       changes.audit_action = "submission_edited";
-      window.FOSCHCloud.adminUpdateSubmission(record._remoteId, changes, reason).then(async function () {
-        await refreshRemoteData();
+      window.FOSCHCloud.adminUpdateSubmission(record._remoteId, changes, reason).then(function () {
+        record._remotePayload=payload;
+        recordRemoteAdminAudit("Submission edited",item,reason);
         editingRef = null; page = "adminDashboard"; render();
       }).catch(function (error) {
         alert("The shared submission could not be saved: " + String(error.message || error));
@@ -1037,7 +1074,7 @@
           window.FOSCHApplyCloudApproval(cacheRecord);
         } catch(cacheError) { console.warn("FOSCH could not refresh the approved product media cache:",cacheError); }
       }
-      try { await refreshRemoteData(); } catch(refreshError) { console.warn("FOSCH could not refresh the admin dashboard after image deletion:",refreshError); }
+      recordRemoteAdminAudit("Official product image deleted",item,"Administrator removed an official product image.");
       page="adminDashboard";render();
       alert(cleanupError
         ?"The image was removed from the product record, but its stored file could not be deleted. "+String(cleanupError.message||cleanupError)
@@ -1133,7 +1170,10 @@
               const cacheRecord=Object.assign({},remotePayload,{status:"approved-cloud",country:country,barcode:barcode});
               try{window.FOSCHApplyCloudApproval(cacheRecord)}catch(cacheError){console.warn("FOSCH local media cache failed:",cacheError)}
             }
-            await refreshRemoteData();page="adminDashboard";render();alert("Official product image published for FOSCH users.");
+            if(target.kind==="correction"&&record.suggestedProduct){record.suggestedProduct=Object.assign({},record.suggestedProduct,{officialPhoto:published[0]||"",officialPhotos:published});}
+            else Object.assign(record,{officialPhoto:published[0]||"",officialPhotos:published});
+            record._remotePayload=remotePayload;recordRemoteAdminAudit("Official product image published",item,reason);
+            page="adminDashboard";render();alert("Official product image published for FOSCH users.");
           }catch(error){
             product.officialPhoto=previousOfficialPhoto||"";product.officialPhotos=previousOfficialPhotos||[];
             if(target.kind==="correction"&&record.suggestedProduct)record.suggestedProduct=product;
