@@ -615,50 +615,6 @@ function renderPackageCountNote(value){
  return Number.isInteger(count)&&count>0?'<p class="nutrition-origin"><b>Pack quantity:</b> '+esc(String(count))+' units</p>':"";
 }
 window.FOSCHParsePackageCount=parsePackageCount;
-function currentMonthKey()");
- let masked=source;
- const tokens=[];
- countryOptions.slice().sort((a,b)=>b.name.length-a.name.length).forEach(function(country){
-  const token="FOSCHCOUNTRY"+tokens.length+"X";
-  const re=new RegExp("(^|[^A-Za-z])("+escapeRegex(country.name)+")(?=$|[^A-Za-z])","gi");
-  masked=masked.replace(re,function(match,prefix){tokens.push(country.name);return prefix+token});
- });
- const found=[];
- masked.split(/\s*(?:\band\s*\/\s*or\b|\band\b|\bor\b|[,;/&])\s*/i).forEach(function(part){
-  const match=part.match(/FOSCHCOUNTRY(\d+)X/);
-  if(match&&tokens[Number(match[1])]&&!found.includes(tokens[Number(match[1])]))found.push(tokens[Number(match[1])]);
- });
- return found;
-}
-function renderProducedInCountryNote(value){
- const stored=value&&Array.isArray(value.producedInCountries)?value.producedInCountries:[];
- const original=value&&(value.producedIn||value.madeIn||value.origin)||"";
- const countries=Array.from(new Set((stored.length?stored:parseProducedInCountries(original)).map(x=>String(x||"").trim()).filter(Boolean)));
- return countries.length>1?'<p class="nutrition-origin"><b>Countries identified:</b> '+esc(countries.join(" · "))+'</p>':"";
-}
-window.FOSCHParseProducedInCountries=parseProducedInCountries;
-function parsePackageCount(value){
- const text=String(value||"").trim().toLowerCase();if(!text)return null;
- const words={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twelve:12};
- const countPattern="(\\d{1,5}|one|two|three|four|five|six|seven|eight|nine|ten|twelve)";
- const patterns=[
-  new RegExp("\\b(?:pack|case|box|set|bundle|tray)\\s+of\\s+"+countPattern+"\\b","i"),
-  new RegExp("\\b"+countPattern+"\\s*(?:-\\s*)?(?:pack|count|units?|pieces?|pcs)\\b","i"),
-  /\b(\d{1,5})\s*[x×]\s*\d+(?:[.,]\d+)?\s*(?:mg|g|kg|ml|l|oz|lb)\b/i
- ];
- for(const pattern of patterns){
-  const match=text.match(pattern);if(!match)continue;
-  const raw=String(match[1]||"").toLowerCase();
-  const count=Number(raw)||words[raw]||null;
-  if(count&&count>0&&count<=10000)return count;
- }
- return null;
-}
-function renderPackageCountNote(value){
- const count=value&&value.packageCount!=null?Number(value.packageCount):parsePackageCount(value&&(value.sizeLabel||value.size));
- return Number.isInteger(count)&&count>0?'<p class="nutrition-origin"><b>Pack quantity:</b> '+esc(String(count))+' units</p>':"";
-}
-window.FOSCHParsePackageCount=parsePackageCount;
 function currentMonthKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
 function countryChangeLedger(){try{const old=JSON.parse(localStorage.getItem("fosch-country-change-ledger")||"{}");if(old.month!==currentMonthKey())return {month:currentMonthKey(),count:0};return {month:old.month,count:Number(old.count)||0}}catch(e){return {month:currentMonthKey(),count:0}}}
 function changeMarketCountry(next){if(!next||next===marketCountry)return;const ledger=countryChangeLedger();if(ledger.count>=2){alert("You have used both country changes for this month. You can change your market again next month.");render();return}const previous=marketCountry;marketCountry=next;loadMarketProductIndex(marketCountry);localStorage.setItem("fosch-market-country",marketCountry);localStorage.setItem("fosch-country-change-ledger",JSON.stringify({month:ledger.month,count:ledger.count+1}));lastProductLookupResult=null;lookupIssuedKey="";productLookupStatus="idle";productLookupMessage="";render();showInformationPopup("Country has changed from "+countryName(previous)+" to "+countryName(next))}
