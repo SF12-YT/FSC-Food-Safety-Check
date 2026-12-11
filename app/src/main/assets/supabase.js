@@ -416,7 +416,7 @@
         barcode: product.barcode || record.barcode || null,
         package_size: product.sizeLabel || product.size || record.sizeLabel || null,
         country_code: String(product.country || record.country || "").toUpperCase().slice(0, 2) || null,
-        ingredients: product.ingredients || record.ingredients || null,
+        ingredients: product.ingredients !== undefined && product.ingredients !== null ? String(product.ingredients) : (record.ingredients !== undefined && record.ingredients !== null ? String(record.ingredients) : null),
         target: record.target || null,
         message: record.message || null,
         source: record.source || null,
