@@ -1465,7 +1465,13 @@ function cancelTypicalAnalysis(){returnToContribution()}
 function favoriteStarSvg(filled){return `<svg class="favorite-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.7c.45 0 .84.28 1.01.69l2.1 4.98 5.35.47c.89.08 1.23 1.18.56 1.77l-4 3.56 1.2 5.41c.2.87-.76 1.55-1.54 1.1L12 18.03l-4.68 2.65c-.78.45-1.74-.23-1.54-1.1l1.2-5.41-4-3.56c-.67-.59-.33-1.69.56-1.77l5.35-.47 2.1-4.98c.17-.41.56-.69 1.01-.69Z" fill="${filled?"currentColor":"none"}"/></svg>`}
 function row(x){const fav=isFavorite(x.code);return `<div class="result-row"><button class="result" onclick="selected='${esc(x.code)}';page='detail';render()"><span class="ecode">${esc(x.code)}</span><span style="min-width:0;flex:1"><span class="name-line"><b>${esc(x.name)}</b><span class="diet-icons">${dietIcons(x)}</span></span><small>${esc(x.type||typeForCode(x.code))}</small></span><span class="arrow">›</span></button><button type="button" class="favorite-toggle ${fav?'is-favorite':''}" aria-label="${fav?'Remove from':'Add to'} favourites: ${esc(x.name)}" aria-pressed="${fav}" title="${fav?'Remove from':'Add to'} favourites" onclick="toggleFavorite('${esc(x.code)}')">${favoriteStarSvg(fav)}</button></div>`}
 function hasCloudSubmission(record){return !!record&&record.cloudSyncStatus==="synced"&&!!record.cloudSubmissionId;}
-function canEditPendingSubmission(record){return hasCloudSubmission(record)&&String(record.cloudReviewStatus||"").toLowerCase()==="pending"&&/^[0-9a-f]{64}$/i.test(String(record.cloudStatusToken||""));}
+function canEditPendingSubmission(record){
+ if(!hasCloudSubmission(record)||String(record.cloudReviewStatus||"").toLowerCase()!=="pending")return false;
+ const receipt=String(record.cloudStatusToken||"").trim();
+ // Permit a receipt-less legacy attempt; the server allows it only for rows
+ // whose stored receipt hash is null and whose two submission IDs both match.
+ return !receipt||/^[0-9a-f]{64}$/i.test(receipt);
+}
 function updatePendingSubmissionOnCloud(record,kind){
  if(!window.FOSCHCloud||typeof window.FOSCHCloud.updatePendingSubmission!=="function"){record.cloudEditError="The pending-submission edit service is not available in this build.";save();alert("Your changes are saved on this device, but the server edit service is unavailable.");return}
  window.FOSCHCloud.updatePendingSubmission(record,kind).then(result=>{
