@@ -262,7 +262,7 @@
   function startAdminPolling() {
     if (adminPollTimer) clearInterval(adminPollTimer);
     adminPollTimer = setInterval(async function () {
-      if (!authenticated || !window.FOSCHCloud || !window.FOSCHCloud.isAdmin() || page !== "adminDashboard") return;
+      if (!authenticated || !window.FOSCHCloud || !window.FOSCHCloud.isAdmin()) return;
       try {
         const changed = await refreshRemoteData();
         if (changed && authenticated && page === "adminDashboard") updateDashboardPanels();
