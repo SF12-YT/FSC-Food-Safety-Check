@@ -257,6 +257,24 @@
 
   let remoteRefreshPromise = null;
   let lastAdminForegroundRefreshAt = 0;
+  let lastRemoteSnapshotSignature = "";
+  let adminPollTimer = null;
+  function startAdminPolling() {
+    if (adminPollTimer) clearInterval(adminPollTimer);
+    adminPollTimer = setInterval(async function () {
+      if (!authenticated || !window.FOSCHCloud || !window.FOSCHCloud.isAdmin() || page !== "adminDashboard") return;
+      try {
+        const changed = await refreshRemoteData();
+        if (changed && authenticated && page === "adminDashboard") updateDashboardPanels();
+      } catch (error) {
+        console.warn("FOSCH admin background refresh failed:", error);
+      }
+    }, 15000);
+  }
+  function stopAdminPolling() {
+    if (adminPollTimer) clearInterval(adminPollTimer);
+    adminPollTimer = null;
+  }
   async function refreshRemoteData() {
     if (!window.FOSCHCloud || !window.FOSCHCloud.isAdmin()) return false;
     if (remoteRefreshPromise) return remoteRefreshPromise;
@@ -265,6 +283,11 @@
         window.FOSCHCloud.listSubmissions(),
         window.FOSCHCloud.listAuditLog()
       ]);
+      const snapshotSignature = JSON.stringify([
+        (response[0] || []).map(function (row) { return [row.id, row.updated_at, row.status, row.rejection_reason, row.admin_note]; }),
+        (response[1] || []).map(function (entry) { return [entry.id, entry.created_at]; })
+      ]);
+      if (snapshotSignature === lastRemoteSnapshotSignature) return false;
       await publishLegacyAdminMedia(response[0] || []);
       // Build the replacement snapshot before changing visible state. A failed request
       // therefore leaves the last successful admin list intact.
@@ -317,6 +340,7 @@
       contributions = (Array.isArray(contributions) ? contributions : []).filter(function (record) { return !record._foschRemote; }).concat(remoteProducts);
       correctionReports = (Array.isArray(correctionReports) ? correctionReports : []).filter(function (record) { return !record._foschRemote; }).concat(remoteCorrections);
       remoteAuditLog = nextAudit;
+      lastRemoteSnapshotSignature = snapshotSignature;
       return true;
     })();
     remoteRefreshPromise = operation;
@@ -330,7 +354,7 @@
     if (!requireAdmin()) return false;
     try {
       const refreshed = await refreshRemoteData();
-      if (refreshed && authenticated && page === "adminDashboard") render();
+      if (refreshed && authenticated && page === "adminDashboard") updateDashboardPanels();
       return !!refreshed;
     } catch (error) {
       alert("The administrator list could not be refreshed. The last loaded list has been kept. " + String(error && error.message || error));
@@ -344,7 +368,7 @@
     lastAdminForegroundRefreshAt = now;
     try {
       const refreshed = await refreshRemoteData();
-      if (refreshed && authenticated && page === "adminDashboard") render();
+      if (refreshed && authenticated && page === "adminDashboard") updateDashboardPanels();
       return !!refreshed;
     } catch (error) {
       // Keep the current snapshot on transient failures. The next foreground visit retries.
@@ -709,6 +733,25 @@
       "<div class=\"warning\">Shared product submissions and moderation actions are stored in Supabase. Unsent drafts remain on this device until a network connection is available. Product evidence remains private; official product images and brand logos use a separate public-read bucket.</div>";
   }
 
+  // Replace dashboard panel contents without replacing the app or its tab controls.
+  function updateDashboardPanels() {
+    const app = document.getElementById("app");
+    if (!app || !app.querySelector(".admin-dashboard-shell")) return false;
+    const scratch = document.createElement("div");
+    scratch.innerHTML = dashboardMarkup();
+    const fresh = scratch.querySelector(".admin-dashboard-shell");
+    if (!fresh) return false;
+    ["adminPanelSubmissions", "adminPanelAll", "adminPanelActivity"].forEach(function (id) {
+      const current = app.querySelector("#" + id);
+      const next = fresh.querySelector("#" + id);
+      if (current && next) current.innerHTML = next.innerHTML;
+    });
+    const currentActivityTab = app.querySelector('label[for="foschAdminTabActivity"]');
+    const nextActivityTab = fresh.querySelector('label[for="foschAdminTabActivity"]');
+    if (currentActivityTab && nextActivityTab) currentActivityTab.textContent = nextActivityTab.textContent;
+    return true;
+  }
+
   function editMarkup() {
     if (!authenticated || !editingRef) return "<section class=\"panel\"><p>No submission is selected.</p><button class=\"secondary\" onclick=\"FOSCHAdmin.backToDashboard()\">Back</button></section>";
     const item = findItem(editingRef.kind, editingRef.id);
@@ -769,6 +812,7 @@
       pageHistory = [];
       suppressNextHistoryPush = true;
       render();
+      startAdminPolling();
     } catch (error) {
       authenticated = false;
       if (status) status.textContent = String(error && error.message || "Sign-in failed. Check the email and password.");
@@ -777,8 +821,8 @@
   function setTab(tab) {
     if (!requireAdmin()) return;
     activeTab = tab === "activity" ? "activity" : (tab === "all" ? "all" : "submissions");
-    page = "adminDashboard";
-    render();
+    const radio = document.getElementById(activeTab === "activity" ? "foschAdminTabActivity" : (activeTab === "all" ? "foschAdminTabAll" : "foschAdminTabSubmissions"));
+    if (radio) radio.checked = true;
   }
 
   // Native radio/label selection changes the visible tab panel through CSS.
@@ -818,8 +862,7 @@
     if(status==="approved"&&typeof window.FOSCHApplyCloudApproval==="function"){
       try{window.FOSCHApplyCloudApproval(record)}catch(error){console.warn("FOSCH could not update the local approved product index:",error)}
     }
-    page="adminDashboard";
-    render();
+    updateDashboardPanels();
   }
   function approve(kind, id) {
     if (!requireAdmin()) return;
@@ -863,8 +906,7 @@
       saveMarketProduct(Object.assign({}, product, { country: product.country || item.record.country || marketCountry }));
     }
     writeAudit("Submission approved", kind, id, itemLabel(item), String(note || "").trim(), "Marked approved on this device only.");
-    page = "adminDashboard";
-    render();
+    updateDashboardPanels();
   }
   function reject(kind, id) {
     if (!requireAdmin()) return;
@@ -902,8 +944,7 @@
     if (kind === "product" && wasApproved) removeFromLocalMarketIndex(item.record);
     writeAudit("Submission rejected", kind, id, itemLabel(item), reason,
       "Marked read-only on this device until " + expiresAt.toISOString() + ".");
-    page = "adminDashboard";
-    render();
+    updateDashboardPanels();
   }
   function remove(kind, id) {
     if (!requireAdmin()) return;
@@ -917,15 +958,14 @@
     if (item.record._foschRemote) {
       window.FOSCHCloud.adminDeleteSubmission(item.record._remoteId, reason).then(function () {
         item.record.status="rejected-cloud";item.record.reviewedAt=new Date().toISOString();item.record.rejectionReason=reason;
-        recordRemoteAdminAudit("Submission deleted",item,reason);page="adminDashboard";render();
+        recordRemoteAdminAudit("Submission deleted",item,reason);updateDashboardPanels();
       }).catch(function (error) { alert("The shared submission could not be deleted: " + String(error.message || error)); });
       return;
     }
     item.records.splice(item.index, 1);
     if (!persistRecords()) return;
     writeAudit("Submission deleted", kind, id, itemLabel(item), reason, "Removed from this device's local submission list.");
-    page = "adminDashboard";
-    render();
+    updateDashboardPanels();
   }
 
   async function edit(kind, id) {
@@ -1075,7 +1115,7 @@
         } catch(cacheError) { console.warn("FOSCH could not refresh the approved product media cache:",cacheError); }
       }
       recordRemoteAdminAudit("Official product image deleted",item,"Administrator removed an official product image.");
-      page="adminDashboard";render();
+      updateDashboardPanels();
       alert(cleanupError
         ?"The image was removed from the product record, but its stored file could not be deleted. "+String(cleanupError.message||cleanupError)
         :"Official product image deleted.");
@@ -1087,7 +1127,7 @@
     if(kind==="product"&&isApproved(record))saveMarketProduct(record);
     if(isCorrection&&isApproved(record))saveMarketProduct(Object.assign({},nextProduct,{country:nextProduct.country||record.country||marketCountry}));
     writeAudit("Official product image deleted",kind,item.id,itemLabel(item),"","Removed an official product image"+(isPublicProductMediaUrl(photo)?" from public media storage.":" from the local record."));
-    page="adminDashboard";render();
+    updateDashboardPanels();
     alert("Official product image deleted.");
   }
 
@@ -1220,6 +1260,8 @@
     if (!authenticated) return;
     writeAudit("Admin sign-out", "", "", "", "", "Administrator session ended.");
     authenticated = false;
+    stopAdminPolling();
+    lastRemoteSnapshotSignature = "";
     editingRef = null;
     pendingMedia = null;
     try { await window.FOSCHCloud.signOut(); } catch (error) { console.warn("FOSCH sign-out warning:", error); }
