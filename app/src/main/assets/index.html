@@ -869,6 +869,8 @@ function ingredientMarkupPart(part){
  const numericCode=/\b(\d{3,4}[a-z]?)\b/ig;
  while((m=numericCode.exec(raw))!==null){
   const start=m.index,tokenStart=raw.slice(0,start);
+  // A percentage such as "Almonds (100%)" is not an additive code.
+  if(/^\s*%/.test(raw.slice(start+m[0].length)))continue;
   if(/(?:\bE|\bINS)\s*-?\s*$/i.test(tokenStart))continue;
   const stack=[];
   for(let i=0;i<start;i++){
