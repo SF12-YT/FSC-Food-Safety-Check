@@ -396,8 +396,12 @@
     if (String(record.cloudReviewStatus || "").toLowerCase() !== "pending") {
       return { ok: false, message: "Only submissions still pending review can be edited." };
     }
-    if (!/^[0-9a-fA-F]{64}$/.test(String(record.cloudStatusToken || ""))) {
-      return { ok: false, message: "The private edit receipt is unavailable. This older submission cannot be edited remotely." };
+    const statusToken = String(record.cloudStatusToken || "").trim();
+    // Newer submissions must present their private edit receipt. An empty receipt
+    // is sent only for legacy rows; the database accepts it only when that row has
+    // no receipt hash at all and both submission identifiers match.
+    if (statusToken && !/^[0-9a-fA-F]{64}$/.test(statusToken)) {
+      return { ok: false, message: "The private edit receipt is invalid. This submission cannot be edited remotely." };
     }
 
     const storageKey = kind === "product" ? "fosch-contrib" : "fosch-corrections";
