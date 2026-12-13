@@ -1213,12 +1213,12 @@
             if(target.kind==="correction"&&record.suggestedProduct){record.suggestedProduct=Object.assign({},record.suggestedProduct,{officialPhoto:published[0]||"",officialPhotos:published});}
             else Object.assign(record,{officialPhoto:published[0]||"",officialPhotos:published});
             record._remotePayload=remotePayload;recordRemoteAdminAudit("Official product image published",item,reason);
-            page="adminDashboard";render();alert("Official product image published for FOSCH users.");
+            updateDashboardPanels();alert("Official product image published for FOSCH users.");
           }catch(error){
             product.officialPhoto=previousOfficialPhoto||"";product.officialPhotos=previousOfficialPhotos||[];
             if(target.kind==="correction"&&record.suggestedProduct)record.suggestedProduct=product;
             alert("The image could not be published. Check that the latest Supabase public-media SQL migration has been run. "+String(error&&error.message||error));
-            page="adminDashboard";render();
+            updateDashboardPanels();
           }
         })();
         return true;
@@ -1238,22 +1238,21 @@
           registry[normaliseBrandKey(target.brand)]={brand:target.brand,dataUrl:String(dataUrl),publicUrl:publicUrl,updatedAt:new Date().toISOString()};
           localStorage.setItem(LOGO_KEY,JSON.stringify(registry));
           writeAudit("Brand logo published","brand",normaliseBrandKey(target.brand),target.brand,target.note,(target.source==="device"?"Selected from device storage":"Captured with FOSCH's in-app camera")+" and published for all users.");
-          page="adminDashboard";render();
+          updateDashboardPanels();
         }catch(error){
           alert("The brand logo could not be published. Check that the latest FOSCH R2 media SQL migration has been run and the media function is deployed. "+String(error&&error.message||error));
-          page="adminDashboard";render();
+          updateDashboardPanels();
         }
       })();
     }
-    page = "adminDashboard";
-    render();
+    updateDashboardPanels();
     return true;
   }
   function onPhotoFailed() {
     if (!pendingMedia) return false;
     pendingMedia = null;
     alert("No admin image was saved. You can try again.");
-    if (authenticated) { page = "adminDashboard"; render(); }
+    if (authenticated) updateDashboardPanels();
     return true;
   }
   async function logout(returnHome) {
