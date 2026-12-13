@@ -655,18 +655,18 @@
     const allowed=["all","approved","brand","product","country"];
     allFilterMode=allowed.indexOf(mode)>=0?mode:"all";
     allFilterText="";selectedBrandFilter="";allFilterCountry="";allFilterApplied=false;
-    render();
+    updateDashboardPanels();
   }
   function searchAllSubmissions() {
     if(allFilterMode==="brand"&&!selectedBrandFilter){alert("Choose a brand from the suggestions before searching.");return;}
     if(allFilterMode==="product"&&!String(allFilterText||"").trim()){alert("Enter a product name or part of a product name to search.");return;}
     if(allFilterMode==="country"&&!allFilterCountry){alert("Choose a country before searching.");return;}
     allFilterApplied=true;
-    render();
+    updateDashboardPanels();
   }
   function clearAllSubmissionsSearch() {
     allFilterMode="all";allFilterText="";selectedBrandFilter="";allFilterCountry="";allFilterApplied=false;
-    render();
+    updateDashboardPanels();
   }
   function allSubmissionsMarkup(items) {
     const modeOptions=[["all","All"],["approved","Approved"],["brand","Brand Name"],["product","Product Name"],["country","Country"]];
