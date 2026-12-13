@@ -576,6 +576,21 @@
     return Array.isArray(rows) ? rows : [];
   }
 
+  // Small revision check used by the admin dashboard's background poll. It avoids
+  // downloading every full submission payload unless something has changed.
+  async function getAdminRevision() {
+    const results = await Promise.all([
+      api("GET", "/rest/v1/product_submissions?select=id,updated_at,status,rejection_reason,admin_note&order=submitted_at.desc&limit=500"),
+      api("GET", "/rest/v1/admin_audit_log?select=id,created_at&order=created_at.desc&limit=500")
+    ]);
+    const rows = Array.isArray(results[0]) ? results[0] : [];
+    const audit = Array.isArray(results[1]) ? results[1] : [];
+    return JSON.stringify([
+      rows.map(function (row) { return [row.id, row.updated_at, row.status, row.rejection_reason, row.admin_note]; }),
+      audit.map(function (entry) { return [entry.id, entry.created_at]; })
+    ]);
+  }
+
   function encodeStoragePath(path){return String(path||"").split("/").filter(Boolean).map(encodeURIComponent).join("/");}
   function publicMediaUrl(path){return SUPABASE_URL+"/storage/v1/object/public/"+PUBLIC_MEDIA_BUCKET+"/"+encodeStoragePath(path);}
   function normalisePublicBrandKey(brand){return String(brand||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g,"-");}
@@ -712,6 +727,7 @@
     syncSubmissionStatuses: syncSubmissionStatuses,
     listSubmissions: listSubmissions,
     listAuditLog: listAuditLog,
+    getAdminRevision: getAdminRevision,
     adminUpdateSubmission: adminUpdateSubmission,
     uploadPublicMedia: uploadPublicMedia,
     uploadProductPhoto: uploadProductPhoto,
