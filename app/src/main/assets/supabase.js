@@ -118,6 +118,12 @@
     else if (opts.usePublicKeyBearer !== false) headers.Authorization = "Bearer " + SUPABASE_PUBLISHABLE_KEY;
     if (opts.contentType) headers["Content-Type"] = opts.contentType;
     else if (body !== undefined && body !== null && !opts.base64Body) headers["Content-Type"] = "application/json";
+    // Supabase reads are live state, not static assets. Explicitly bypass any
+    // intermediary/native HTTP cache so the admin revision poll sees contributor edits.
+    if (String(method || "").toUpperCase() === "GET") {
+      headers["Cache-Control"] = "no-cache, no-store, max-age=0";
+      headers.Pragma = "no-cache";
+    }
     if (opts.prefer) headers.Prefer = opts.prefer;
     if (opts.upsert !== undefined) headers["x-upsert"] = opts.upsert ? "true" : "false";
 
