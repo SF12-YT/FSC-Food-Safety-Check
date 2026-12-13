@@ -279,6 +279,10 @@
     if (!window.FOSCHCloud || !window.FOSCHCloud.isAdmin()) return false;
     if (remoteRefreshPromise) return remoteRefreshPromise;
     const operation = (async function () {
+      if (lastRemoteSnapshotSignature && typeof window.FOSCHCloud.getAdminRevision === "function") {
+        const revision = await window.FOSCHCloud.getAdminRevision();
+        if (revision === lastRemoteSnapshotSignature) return false;
+      }
       const response = await Promise.all([
         window.FOSCHCloud.listSubmissions(),
         window.FOSCHCloud.listAuditLog()
