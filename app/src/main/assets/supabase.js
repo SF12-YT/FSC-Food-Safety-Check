@@ -437,7 +437,7 @@
         p_submission_id: String(record.cloudSubmissionId),
         p_client_record_id: String(record.id),
         p_submission_type: submissionType,
-        p_status_token: String(record.cloudStatusToken),
+        p_status_token: statusToken,
         p_changes: changes
       }));
       record.cloudPhotoPaths = photoPaths;
