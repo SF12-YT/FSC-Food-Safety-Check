@@ -451,7 +451,7 @@
           rows.forEach(function (record) {
             if (!record) return;
             const type = record.kind === "product-correction" ? "product_correction" : spec[1];
-            if (record.cloudSubmissionId && record.cloudEditSyncStatus === "queued") {
+            if (record.cloudSubmissionId && (record.cloudEditSyncStatus === "queued" || record.cloudEditError)) {
               if (String(record.cloudReviewStatus || "").toLowerCase() === "pending") jobs.push(updatePendingSubmission(record, type));
             } else if (!record.cloudSubmissionId || record.cloudSyncStatus !== "synced") {
               jobs.push(queueSubmission(record, type));
