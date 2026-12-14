@@ -390,33 +390,20 @@
   }
 
   async function updatePendingSubmission(record, kind) {
-    if (!record || !record.id || !record.cloudSubmissionId) {
-      return { ok: false, message: "This submission has no confirmed server record." };
-    }
-    if (String(record.cloudReviewStatus || "").toLowerCase() !== "pending") {
-      return { ok: false, message: "Only submissions still pending review can be edited." };
-    }
+    if (!record || !record.id || !record.cloudSubmissionId) return { ok: false, message: "This submission has no confirmed server record." };
+    if (String(record.cloudReviewStatus || "").toLowerCase() !== "pending") return { ok: false, message: "Only submissions still pending review can be edited." };
     const statusToken = String(record.cloudStatusToken || "").trim();
-    // Newer submissions must present their private edit receipt. An empty receipt
-    // is sent only for legacy rows; the database accepts it only when that row has
-    // no receipt hash at all and both submission identifiers match.
-    if (statusToken && !/^[0-9a-fA-F]{64}$/.test(statusToken)) {
-      return { ok: false, message: "The private edit receipt is invalid. This submission cannot be edited remotely." };
-    }
-
+    if (statusToken && !/^[0-9a-fA-F]{64}$/.test(statusToken)) return { ok: false, message: "The private edit receipt is invalid. This submission cannot be edited remotely." };
     const storageKey = kind === "product" ? "fosch-contrib" : "fosch-corrections";
-    const submissionType = kind === "product" ? "product" :
-      (kind === "product_correction" ? "product_correction" : "correction");
+    const submissionType = kind === "product" ? "product" : (kind === "product_correction" ? "product_correction" : "correction");
+    record.cloudEditSyncStatus = "queued";
+    record.cloudEditQueuedAt = record.cloudEditQueuedAt || new Date().toISOString();
+    persistLocalRecord(record, storageKey);
     try {
       const photos = Array.isArray(record.photos) ? record.photos : (record.photo ? [record.photo] : []);
       const photoPaths = await uploadSubmissionPhotos(String(record.cloudSubmissionId), photos);
       const payload = JSON.parse(JSON.stringify(record));
-      delete payload.photo;
-      delete payload.cloudStatusToken;
-      delete payload.cloudPhotoPaths;
-      delete payload.cloudSyncError;
-      delete payload.cloudSyncStatus;
-      delete payload.cloudEditError;
+      ["photo","cloudStatusToken","cloudPhotoPaths","cloudSyncError","cloudSyncStatus","cloudEditError","cloudEditSyncStatus","cloudEditQueuedAt"].forEach(function (key) { delete payload[key]; });
       payload.photos = photoPaths;
       payload.photoPaths = photoPaths;
       const product = payload.suggestedProduct || payload;
@@ -427,48 +414,53 @@
         package_size: product.sizeLabel || product.size || record.sizeLabel || null,
         country_code: String(product.country || record.country || "").toUpperCase().slice(0, 2) || null,
         ingredients: product.ingredients !== undefined && product.ingredients !== null ? String(product.ingredients) : (record.ingredients !== undefined && record.ingredients !== null ? String(record.ingredients) : null),
-        target: record.target || null,
-        message: record.message || null,
-        source: record.source || null,
-        payload: payload,
-        photo_paths: photoPaths
+        target: record.target || null, message: record.message || null, source: record.source || null,
+        payload: payload, photo_paths: photoPaths
       };
       await api("POST", "/rest/v1/rpc/edit_fosch_pending_submission", JSON.stringify({
-        p_submission_id: String(record.cloudSubmissionId),
-        p_client_record_id: String(record.id),
-        p_submission_type: submissionType,
-        p_status_token: statusToken,
-        p_changes: changes
+        p_submission_id: String(record.cloudSubmissionId), p_client_record_id: String(record.id),
+        p_submission_type: submissionType, p_status_token: statusToken, p_changes: changes
       }));
       record.cloudPhotoPaths = photoPaths;
       record.cloudSyncStatus = "synced";
       record.cloudSyncError = "";
       record.cloudEditError = "";
+      record.cloudEditSyncStatus = "synced";
+      record.cloudEditQueuedAt = "";
       persistLocalRecord(record, storageKey);
       return { ok: true, id: record.cloudSubmissionId };
     } catch (error) {
       const message = String(error && error.message || error).slice(0, 300);
+      record.cloudEditSyncStatus = "queued";
       record.cloudEditError = message;
       persistLocalRecord(record, storageKey);
-      return { ok: false, message: message };
+      return { ok: false, queued: true, message: message };
     }
   }
 
+  let syncPendingInFlight = false;
   async function syncPending() {
-    const jobs = [];
-    [["fosch-contrib", "product"], ["fosch-corrections", "correction"]].forEach(function (spec) {
-      try {
-        const rows = JSON.parse(localStorage.getItem(spec[0]) || "[]");
-        if (!Array.isArray(rows)) return;
-        rows.forEach(function (record) {
-          if (record && record.cloudSyncStatus !== "synced") {
+    if (syncPendingInFlight) return [];
+    syncPendingInFlight = true;
+    try {
+      const jobs = [];
+      [["fosch-contrib", "product"], ["fosch-corrections", "correction"]].forEach(function (spec) {
+        try {
+          const rows = JSON.parse(localStorage.getItem(spec[0]) || "[]");
+          if (!Array.isArray(rows)) return;
+          rows.forEach(function (record) {
+            if (!record) return;
             const type = record.kind === "product-correction" ? "product_correction" : spec[1];
-            jobs.push(queueSubmission(record, type));
-          }
-        });
-      } catch (ignored) {}
-    });
-    return Promise.all(jobs);
+            if (record.cloudSubmissionId && record.cloudEditSyncStatus === "queued") {
+              if (String(record.cloudReviewStatus || "").toLowerCase() === "pending") jobs.push(updatePendingSubmission(record, type));
+            } else if (!record.cloudSubmissionId || record.cloudSyncStatus !== "synced") {
+              jobs.push(queueSubmission(record, type));
+            }
+          });
+        } catch (ignored) {}
+      });
+      return await Promise.all(jobs);
+    } finally { syncPendingInFlight = false; }
   }
 
   async function signIn(email, password) {
@@ -753,7 +745,11 @@
     logAdminEvent: logAdminEvent
   };
 
-  if (window.foschInternetOnline === true) syncPending();
+  if (window.foschInternetOnline === true || navigator.onLine !== false) syncPending();
+  window.addEventListener("online", function () { syncPending(); });
+  window.addEventListener("focus", function () { if (navigator.onLine !== false) syncPending(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && navigator.onLine !== false) syncPending(); });
+  window.setInterval(function () { if (!document.hidden && navigator.onLine !== false) syncPending(); }, 30000);
   if (window.foschAppForegroundSyncPending || !document.hidden) {
     window.foschAppForegroundSyncPending = false;
     if (typeof window.onFOSCHAppForeground === "function") window.onFOSCHAppForeground();
