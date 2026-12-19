@@ -33,7 +33,11 @@ public final class LocalSubmissionDb extends SQLiteOpenHelper {
 
     private static final class RecordKey {
         final String id;
-        RecordKey(String id) { this.id = id; }
+        final int expectedChunkCount;
+        RecordKey(String id, int expectedChunkCount) {
+            this.id = id;
+            this.expectedChunkCount = expectedChunkCount;
+        }
     }
 
     public LocalSubmissionDb(Context context) {
@@ -178,10 +182,10 @@ public final class LocalSubmissionDb extends SQLiteOpenHelper {
         migrateLegacyIfNeeded(db, key, type);
 
         ArrayList<RecordKey> ids = new ArrayList<>();
-        try (Cursor cursor = db.query(RECORD_TABLE, new String[]{"record_id"},
+        try (Cursor cursor = db.query(RECORD_TABLE, new String[]{"record_id", "chunk_count"},
                 "record_type=?", new String[]{type}, null, null,
                 "sort_index ASC, updated_at DESC, record_id ASC")) {
-            while (cursor.moveToNext()) ids.add(new RecordKey(cursor.getString(0)));
+            while (cursor.moveToNext()) ids.add(new RecordKey(cursor.getString(0), cursor.getInt(1)));
         }
 
         JSONArray result = new JSONArray();
@@ -196,8 +200,8 @@ public final class LocalSubmissionDb extends SQLiteOpenHelper {
                     chunkCount++;
                 }
             }
-            if (chunkCount == 0) {
-                throw new IllegalStateException("A local submission is missing its stored payload.");
+            if (chunkCount != entry.expectedChunkCount) {
+                throw new IllegalStateException("A local submission payload is incomplete.");
             }
             try {
                 result.put(new JSONObject(json.toString()));
