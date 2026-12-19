@@ -249,35 +249,51 @@ public class MainActivity extends Activity {
             return hasValidatedInternet();
         }
 
-        // The contributor queues are stored in SQLite rather than WebView localStorage.
-        // Restrict the bridge to these two fixed keys; arbitrary app data is not exposed.
+        // Contributor records are stored in app-private SQLite, one row per
+        // submission. Only the two fixed queue types are exposed to the WebView.
         private boolean isSubmissionDataKey(String key) {
             return "fosch-contrib".equals(key) || "fosch-corrections".equals(key);
         }
         @JavascriptInterface public String getSubmissionData(String key) {
             if (!isSubmissionDataKey(key)) return null;
             try {
-                return localSubmissionDb == null ? SUBMISSION_STORAGE_ERROR : localSubmissionDb.get(key);
+                return localSubmissionDb == null ? SUBMISSION_STORAGE_ERROR : localSubmissionDb.getRecordsAsJson(key);
             } catch (Exception error) {
-                Log.e(TAG, "Could not read local submission data", error);
+                Log.e(TAG, "Could not read local submission records", error);
                 return SUBMISSION_STORAGE_ERROR;
             }
         }
+        // First-install migration only: imports an existing WebView localStorage
+        // array into individual SQLite submission records.
         @JavascriptInterface public boolean setSubmissionData(String key, String value) {
             if (!isSubmissionDataKey(key) || value == null || value.length() > 32 * 1024 * 1024) return false;
             try {
-                return localSubmissionDb != null && localSubmissionDb.put(key, value);
+                return localSubmissionDb != null && localSubmissionDb.replaceRecordsFromJson(key, value);
             } catch (Exception error) {
-                Log.e(TAG, "Could not save local submission data", error);
+                Log.e(TAG, "Could not import local submission records", error);
+                return false;
+            }
+        }
+        @JavascriptInterface public boolean applySubmissionChanges(String key, String upsertsJson,
+                String deletesJson, String orderJson) {
+            if (!isSubmissionDataKey(key) || upsertsJson == null || deletesJson == null || orderJson == null ||
+                upsertsJson.length() > 32 * 1024 * 1024 ||
+                deletesJson.length() > 4 * 1024 * 1024 ||
+                orderJson.length() > 16 * 1024 * 1024) return false;
+            try {
+                return localSubmissionDb != null &&
+                    localSubmissionDb.applyChanges(key, upsertsJson, deletesJson, orderJson);
+            } catch (Exception error) {
+                Log.e(TAG, "Could not apply local submission changes", error);
                 return false;
             }
         }
         @JavascriptInterface public boolean removeSubmissionData(String key) {
             if (!isSubmissionDataKey(key)) return false;
             try {
-                return localSubmissionDb != null && localSubmissionDb.remove(key);
+                return localSubmissionDb != null && localSubmissionDb.removeRecords(key);
             } catch (Exception error) {
-                Log.e(TAG, "Could not remove local submission data", error);
+                Log.e(TAG, "Could not remove local submission records", error);
                 return false;
             }
         }
