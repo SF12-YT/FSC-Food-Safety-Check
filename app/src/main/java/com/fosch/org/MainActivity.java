@@ -81,6 +81,8 @@ public class MainActivity extends Activity {
     private Uri cameraPhotoUri;
     private File cameraPhotoFile;
     private ProductCacheDb productCacheDb;
+    private LocalSubmissionDb localSubmissionDb;
+    private static final String SUBMISSION_STORAGE_ERROR = String.valueOf((char) 0) + "FOSCH_STORAGE_ERROR";
     private ConnectivityManager connectivityManager;
     private ConnectivityManager.NetworkCallback connectivityCallback;
     private boolean webPageReady = false;
@@ -109,6 +111,7 @@ public class MainActivity extends Activity {
             if (!savedPhotoUri.isEmpty()) cameraPhotoUri = Uri.parse(savedPhotoUri);
         }
         productCacheDb = new ProductCacheDb(this);
+        localSubmissionDb = new LocalSubmissionDb(this);
         // Paint the native window with the last saved appearance before creating the WebView.
         String savedThemePreference = getSharedPreferences("fosch-appearance", MODE_PRIVATE).getString("theme_preference", "system");
         boolean startupDark = "dark".equals(savedThemePreference) ||
@@ -244,6 +247,39 @@ public class MainActivity extends Activity {
         // Synchronous so the UI always gets an immediate answer instead of waiting on a JS callback.
         @JavascriptInterface public boolean checkInternetConnection() {
             return hasValidatedInternet();
+        }
+
+        // The contributor queues are stored in SQLite rather than WebView localStorage.
+        // Restrict the bridge to these two fixed keys; arbitrary app data is not exposed.
+        private boolean isSubmissionDataKey(String key) {
+            return "fosch-contrib".equals(key) || "fosch-corrections".equals(key);
+        }
+        @JavascriptInterface public String getSubmissionData(String key) {
+            if (!isSubmissionDataKey(key)) return null;
+            try {
+                return localSubmissionDb == null ? SUBMISSION_STORAGE_ERROR : localSubmissionDb.get(key);
+            } catch (Exception error) {
+                Log.e(TAG, "Could not read local submission data", error);
+                return SUBMISSION_STORAGE_ERROR;
+            }
+        }
+        @JavascriptInterface public boolean setSubmissionData(String key, String value) {
+            if (!isSubmissionDataKey(key) || value == null || value.length() > 32 * 1024 * 1024) return false;
+            try {
+                return localSubmissionDb != null && localSubmissionDb.put(key, value);
+            } catch (Exception error) {
+                Log.e(TAG, "Could not save local submission data", error);
+                return false;
+            }
+        }
+        @JavascriptInterface public boolean removeSubmissionData(String key) {
+            if (!isSubmissionDataKey(key)) return false;
+            try {
+                return localSubmissionDb != null && localSubmissionDb.remove(key);
+            } catch (Exception error) {
+                Log.e(TAG, "Could not remove local submission data", error);
+                return false;
+            }
         }
         @JavascriptInterface public void startBarcodeScan() {
             runOnUiThread(() -> beginBarcodeScan());
