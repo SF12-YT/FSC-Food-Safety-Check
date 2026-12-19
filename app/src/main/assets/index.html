@@ -15,6 +15,7 @@
   var bridge = window.FOSCHBridge;
   if (!bridge ||
       typeof bridge.getSubmissionData !== "function" ||
+      typeof bridge.applySubmissionChanges !== "function" ||
       typeof bridge.setSubmissionData !== "function" ||
       typeof bridge.removeSubmissionData !== "function" ||
       !window.Storage || !window.Storage.prototype) return;
@@ -27,24 +28,67 @@
   var originalClear = prototype.clear;
   var supportedKeys = ["fosch-contrib", "fosch-corrections"];
   var nativeKeys = Object.create(null);
+  var nativeValues = Object.create(null);
   var storageError = "\u0000FOSCH_STORAGE_ERROR";
+
+  function parseRecords(value) {
+    var records = JSON.parse(value || "[]");
+    if (!Array.isArray(records)) throw new Error("The local submission queue is not an array.");
+    var byId = Object.create(null);
+    var order = [];
+    records.forEach(function (record) {
+      if (!record || typeof record !== "object" || Array.isArray(record)) {
+        throw new Error("A local submission record is invalid.");
+      }
+      var id = String(record.id || "");
+      if (!id) throw new Error("A local submission is missing its record ID.");
+      if (Object.prototype.hasOwnProperty.call(byId, id)) {
+        throw new Error("The local submission queue contains a duplicate record ID.");
+      }
+      byId[id] = record;
+      order.push(id);
+    });
+    return { records: records, byId: byId, order: order };
+  }
+
+  function applyRecordDiff(key, previousValue, nextValue) {
+    var previous = parseRecords(previousValue || "[]");
+    var next = parseRecords(nextValue);
+    var upserts = [];
+    var deletes = [];
+
+    next.order.forEach(function (id) {
+      var record = next.byId[id];
+      var before = previous.byId[id];
+      if (!before || JSON.stringify(before) !== JSON.stringify(record)) upserts.push(record);
+    });
+    previous.order.forEach(function (id) {
+      if (!Object.prototype.hasOwnProperty.call(next.byId, id)) deletes.push(id);
+    });
+
+    if (bridge.applySubmissionChanges(
+        key,
+        JSON.stringify(upserts),
+        JSON.stringify(deletes),
+        JSON.stringify(next.order)) !== true) {
+      throw new Error("FOSCH could not commit the local submission changes to SQLite.");
+    }
+  }
 
   try {
     var getItemAdapter = function (key) {
       var name = String(key);
       if (this === storage && nativeKeys[name]) {
-        var value = bridge.getSubmissionData(name);
-        if (value === storageError) throw new Error("FOSCH could not read its local submission database.");
-        return value === undefined ? null : value;
+        return Object.prototype.hasOwnProperty.call(nativeValues, name) ? nativeValues[name] : null;
       }
       return originalGet.call(this, key);
     };
     var setItemAdapter = function (key, value) {
       var name = String(key);
       if (this === storage && nativeKeys[name]) {
-        if (bridge.setSubmissionData(name, String(value)) !== true) {
-          throw new Error("FOSCH could not write to its local submission database.");
-        }
+        var nextValue = String(value);
+        applyRecordDiff(name, nativeValues[name] || "[]", nextValue);
+        nativeValues[name] = nextValue;
         return;
       }
       return originalSet.call(this, key, value);
@@ -53,8 +97,9 @@
       var name = String(key);
       if (this === storage && nativeKeys[name]) {
         if (bridge.removeSubmissionData(name) !== true) {
-          throw new Error("FOSCH could not remove local submission data.");
+          throw new Error("FOSCH could not remove local submission records.");
         }
+        nativeValues[name] = null;
         return;
       }
       return originalRemove.call(this, key);
@@ -69,20 +114,21 @@
 
     if (typeof originalClear === "function") {
       var clearAdapter = function () {
-        originalClear.call(this);
         if (this === storage) {
           supportedKeys.forEach(function (key) {
             if (nativeKeys[key] && bridge.removeSubmissionData(key) !== true) {
-              throw new Error("FOSCH could not clear local submission data.");
+              throw new Error("FOSCH could not clear local submission records.");
             }
           });
+          supportedKeys.forEach(function (key) { if (nativeKeys[key]) nativeValues[key] = null; });
         }
+        originalClear.call(this);
       };
       prototype.clear = clearAdapter;
       if (prototype.clear !== clearAdapter) throw new Error("Storage.clear cannot be adapted.");
     }
   } catch (error) {
-    console.warn("FOSCH could not activate app-backed submission storage:", error);
+    console.warn("FOSCH could not activate per-submission SQLite storage:", error);
     return;
   }
 
@@ -92,15 +138,23 @@
       if (nativeValue === storageError) return;
 
       var legacyValue = originalGet.call(storage, key);
-      if (nativeValue === null || typeof nativeValue === "undefined") {
-        if (legacyValue !== null && bridge.setSubmissionData(key, legacyValue) !== true) return;
+      var nativeRecords = parseRecords(nativeValue || "[]");
+      if (legacyValue !== null) {
+        var legacyRecords = parseRecords(legacyValue);
+        // Import the old WebView copy only when SQLite has no records. Never
+        // replace an established local queue with a stale browser snapshot.
+        if (nativeRecords.records.length === 0 && legacyRecords.records.length > 0) {
+          if (bridge.setSubmissionData(key, legacyValue) !== true) return;
+          nativeValue = legacyValue;
+        }
+        // Remove browser data only after SQLite has returned a valid queue and
+        // any required import has been confirmed.
+        originalRemove.call(storage, key);
       }
-
-      // Remove the browser copy only after SQLite confirms the migrated value.
-      if (legacyValue !== null) originalRemove.call(storage, key);
+      nativeValues[key] = nativeValue === null || typeof nativeValue === "undefined" ? "[]" : nativeValue;
       nativeKeys[key] = true;
     } catch (error) {
-      console.warn("FOSCH could not migrate " + key + " to app storage:", error);
+      console.warn("FOSCH could not migrate " + key + " to per-submission SQLite storage:", error);
     }
   });
 })();</script>
