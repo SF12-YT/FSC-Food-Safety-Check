@@ -6,9 +6,9 @@
  * has a comparatively small per-origin quota, while the submission history
  * must remain on-device for pending-status tracking and offline access.
  *
- * On first launch after upgrade, move the existing arrays into the app's
- * SQLite store before the application reads them. The legacy copy is removed
- * only after SQLite confirms the write, so an interrupted migration is safe.
+ * Install the Storage adapters first, then migrate legacy values. If the
+ * adapters cannot be installed or a migration write fails, the old browser
+ * copy remains untouched and continues to be used.
  */
 (function () {
   "use strict";
@@ -29,6 +29,63 @@
   var nativeKeys = Object.create(null);
   var storageError = "\u0000FOSCH_STORAGE_ERROR";
 
+  try {
+    var getItemAdapter = function (key) {
+      var name = String(key);
+      if (this === storage && nativeKeys[name]) {
+        var value = bridge.getSubmissionData(name);
+        if (value === storageError) throw new Error("FOSCH could not read its local submission database.");
+        return value === undefined ? null : value;
+      }
+      return originalGet.call(this, key);
+    };
+    var setItemAdapter = function (key, value) {
+      var name = String(key);
+      if (this === storage && nativeKeys[name]) {
+        if (bridge.setSubmissionData(name, String(value)) !== true) {
+          throw new Error("FOSCH could not write to its local submission database.");
+        }
+        return;
+      }
+      return originalSet.call(this, key, value);
+    };
+    var removeItemAdapter = function (key) {
+      var name = String(key);
+      if (this === storage && nativeKeys[name]) {
+        if (bridge.removeSubmissionData(name) !== true) {
+          throw new Error("FOSCH could not remove local submission data.");
+        }
+        return;
+      }
+      return originalRemove.call(this, key);
+    };
+
+    prototype.getItem = getItemAdapter;
+    if (prototype.getItem !== getItemAdapter) throw new Error("Storage.getItem cannot be adapted.");
+    prototype.setItem = setItemAdapter;
+    if (prototype.setItem !== setItemAdapter) throw new Error("Storage.setItem cannot be adapted.");
+    prototype.removeItem = removeItemAdapter;
+    if (prototype.removeItem !== removeItemAdapter) throw new Error("Storage.removeItem cannot be adapted.");
+
+    if (typeof originalClear === "function") {
+      var clearAdapter = function () {
+        originalClear.call(this);
+        if (this === storage) {
+          supportedKeys.forEach(function (key) {
+            if (nativeKeys[key] && bridge.removeSubmissionData(key) !== true) {
+              throw new Error("FOSCH could not clear local submission data.");
+            }
+          });
+        }
+      };
+      prototype.clear = clearAdapter;
+      if (prototype.clear !== clearAdapter) throw new Error("Storage.clear cannot be adapted.");
+    }
+  } catch (error) {
+    console.warn("FOSCH could not activate app-backed submission storage:", error);
+    return;
+  }
+
   supportedKeys.forEach(function (key) {
     try {
       var nativeValue = bridge.getSubmissionData(key);
@@ -39,63 +96,14 @@
         if (legacyValue !== null && bridge.setSubmissionData(key, legacyValue) !== true) return;
       }
 
-      // Do not remove the old copy until the database contains the migrated value.
+      // Remove the browser copy only after SQLite confirms the migrated value.
       if (legacyValue !== null) originalRemove.call(storage, key);
       nativeKeys[key] = true;
     } catch (error) {
       console.warn("FOSCH could not migrate " + key + " to app storage:", error);
     }
   });
-
-  if (!Object.keys(nativeKeys).length) return;
-
-  try {
-    prototype.getItem = function (key) {
-      var name = String(key);
-      if (this === storage && nativeKeys[name]) {
-        var value = bridge.getSubmissionData(name);
-        if (value === storageError) throw new Error("FOSCH could not read its local submission database.");
-        return value === undefined ? null : value;
-      }
-      return originalGet.call(this, key);
-    };
-    prototype.setItem = function (key, value) {
-      var name = String(key);
-      if (this === storage && nativeKeys[name]) {
-        if (bridge.setSubmissionData(name, String(value)) !== true) {
-          throw new Error("FOSCH could not write to its local submission database.");
-        }
-        return;
-      }
-      return originalSet.call(this, key, value);
-    };
-    prototype.removeItem = function (key) {
-      var name = String(key);
-      if (this === storage && nativeKeys[name]) {
-        if (bridge.removeSubmissionData(name) !== true) {
-          throw new Error("FOSCH could not remove local submission data.");
-        }
-        return;
-      }
-      return originalRemove.call(this, key);
-    };
-    if (typeof originalClear === "function") {
-      prototype.clear = function () {
-        originalClear.call(this);
-        if (this === storage) {
-          supportedKeys.forEach(function (key) {
-            if (nativeKeys[key] && bridge.removeSubmissionData(key) !== true) {
-              throw new Error("FOSCH could not clear local submission data.");
-            }
-          });
-        }
-      };
-    }
-  } catch (error) {
-    console.warn("FOSCH could not activate app-backed submission storage:", error);
-  }
-})();
-</script>
+})();</script>
 <script>/* Read Android's persisted theme before the first WebView paint; use localStorage for legacy installs. */(function(){var p="system",nativePreference="";try{if(window.FOSCHBridge&&typeof window.FOSCHBridge.getThemePreference==="function")nativePreference=String(window.FOSCHBridge.getThemePreference()||"").toLowerCase();}catch(e){}try{var v=JSON.parse(localStorage.getItem("fosch-prefs")||"{}");if(["light","dark","system"].indexOf(v.theme)>=0)p=v.theme;}catch(e){}if(["light","dark","system"].indexOf(nativePreference)>=0)p=nativePreference;var d=p==="dark"||(p==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.documentElement.style.colorScheme=d?"dark":"light";})();</script>
 <style>
 :root{color-scheme:light;--bg:#f2fbff;--panel:#fff;--text:#173247;--muted:#60798a;--line:#d4eaf4;--blue:#007d9e;--blue2:#d9f5ff;--warn:#fff5e1;--warntext:#73531a;--shadow:none}
