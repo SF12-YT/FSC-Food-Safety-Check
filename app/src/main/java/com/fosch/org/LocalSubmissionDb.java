@@ -122,6 +122,22 @@ public final class LocalSubmissionDb extends SQLiteOpenHelper {
         } while (offset < json.length());
     }
 
+    private static int countChunks(String json) {
+        int count = 0;
+        int offset = 0;
+        do {
+            int end = Math.min(json.length(), offset + CHUNK_CHAR_LIMIT);
+            if (end < json.length() && end > offset &&
+                Character.isHighSurrogate(json.charAt(end - 1)) &&
+                Character.isLowSurrogate(json.charAt(end))) {
+                end--;
+            }
+            offset = end;
+            count++;
+        } while (offset < json.length());
+        return count;
+    }
+
     private static void putRecordLocked(SQLiteDatabase db, String type, String id,
             String json, int sortIndex) {
         ContentValues record = new ContentValues();
@@ -129,7 +145,7 @@ public final class LocalSubmissionDb extends SQLiteOpenHelper {
         record.put("record_id", id);
         record.put("sort_index", sortIndex);
         record.put("updated_at", System.currentTimeMillis());
-        int chunks = Math.max(1, (json.length() + CHUNK_CHAR_LIMIT - 1) / CHUNK_CHAR_LIMIT);
+        int chunks = countChunks(json);
         record.put("chunk_count", chunks);
         if (db.insertWithOnConflict(RECORD_TABLE, null, record, SQLiteDatabase.CONFLICT_REPLACE) == -1) {
             throw new IllegalStateException("Could not create the local submission record.");
