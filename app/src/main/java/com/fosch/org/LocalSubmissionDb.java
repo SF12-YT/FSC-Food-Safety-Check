@@ -127,7 +127,9 @@ public final class LocalSubmissionDb extends SQLiteOpenHelper {
         record.put("updated_at", System.currentTimeMillis());
         int chunks = Math.max(1, (json.length() + CHUNK_CHAR_LIMIT - 1) / CHUNK_CHAR_LIMIT);
         record.put("chunk_count", chunks);
-        db.insertWithOnConflict(RECORD_TABLE, null, record, SQLiteDatabase.CONFLICT_REPLACE);
+        if (db.insertWithOnConflict(RECORD_TABLE, null, record, SQLiteDatabase.CONFLICT_REPLACE) == -1) {
+            throw new IllegalStateException("Could not create the local submission record.");
+        }
         writeChunks(db, type, id, json);
     }
 
