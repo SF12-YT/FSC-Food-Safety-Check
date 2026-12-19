@@ -81,6 +81,8 @@ public class MainActivity extends Activity {
     private Uri cameraPhotoUri;
     private File cameraPhotoFile;
     private ProductCacheDb productCacheDb;
+    private LocalSubmissionDb localSubmissionDb;
+    private static final String SUBMISSION_STORAGE_ERROR = String.valueOf((char) 0) + "FOSCH_STORAGE_ERROR";
     private ConnectivityManager connectivityManager;
     private ConnectivityManager.NetworkCallback connectivityCallback;
     private boolean webPageReady = false;
@@ -109,6 +111,7 @@ public class MainActivity extends Activity {
             if (!savedPhotoUri.isEmpty()) cameraPhotoUri = Uri.parse(savedPhotoUri);
         }
         productCacheDb = new ProductCacheDb(this);
+        localSubmissionDb = new LocalSubmissionDb(this);
         // Paint the native window with the last saved appearance before creating the WebView.
         String savedThemePreference = getSharedPreferences("fosch-appearance", MODE_PRIVATE).getString("theme_preference", "system");
         boolean startupDark = "dark".equals(savedThemePreference) ||
@@ -244,6 +247,55 @@ public class MainActivity extends Activity {
         // Synchronous so the UI always gets an immediate answer instead of waiting on a JS callback.
         @JavascriptInterface public boolean checkInternetConnection() {
             return hasValidatedInternet();
+        }
+
+        // Contributor records are stored in app-private SQLite, one row per
+        // submission. Only the two fixed queue types are exposed to the WebView.
+        private boolean isSubmissionDataKey(String key) {
+            return "fosch-contrib".equals(key) || "fosch-corrections".equals(key);
+        }
+        @JavascriptInterface public String getSubmissionData(String key) {
+            if (!isSubmissionDataKey(key)) return null;
+            try {
+                return localSubmissionDb == null ? SUBMISSION_STORAGE_ERROR : localSubmissionDb.getRecordsAsJson(key);
+            } catch (Exception error) {
+                Log.e(TAG, "Could not read local submission records", error);
+                return SUBMISSION_STORAGE_ERROR;
+            }
+        }
+        // First-install migration only: imports an existing WebView localStorage
+        // array into individual SQLite submission records.
+        @JavascriptInterface public boolean setSubmissionData(String key, String value) {
+            if (!isSubmissionDataKey(key) || value == null || value.length() > 32 * 1024 * 1024) return false;
+            try {
+                return localSubmissionDb != null && localSubmissionDb.replaceRecordsFromJson(key, value);
+            } catch (Exception error) {
+                Log.e(TAG, "Could not import local submission records", error);
+                return false;
+            }
+        }
+        @JavascriptInterface public boolean applySubmissionChanges(String key, String upsertsJson,
+                String deletesJson, String orderJson) {
+            if (!isSubmissionDataKey(key) || upsertsJson == null || deletesJson == null || orderJson == null ||
+                upsertsJson.length() > 32 * 1024 * 1024 ||
+                deletesJson.length() > 4 * 1024 * 1024 ||
+                orderJson.length() > 16 * 1024 * 1024) return false;
+            try {
+                return localSubmissionDb != null &&
+                    localSubmissionDb.applyChanges(key, upsertsJson, deletesJson, orderJson);
+            } catch (Exception error) {
+                Log.e(TAG, "Could not apply local submission changes", error);
+                return false;
+            }
+        }
+        @JavascriptInterface public boolean removeSubmissionData(String key) {
+            if (!isSubmissionDataKey(key)) return false;
+            try {
+                return localSubmissionDb != null && localSubmissionDb.removeRecords(key);
+            } catch (Exception error) {
+                Log.e(TAG, "Could not remove local submission records", error);
+                return false;
+            }
         }
         @JavascriptInterface public void startBarcodeScan() {
             runOnUiThread(() -> beginBarcodeScan());
