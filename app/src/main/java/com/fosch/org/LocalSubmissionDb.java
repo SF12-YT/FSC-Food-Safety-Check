@@ -11,7 +11,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -286,13 +288,28 @@ public final class LocalSubmissionDb extends SQLiteOpenHelper {
                 db.delete(CHUNK_TABLE, "record_type=? AND record_id=?", new String[]{type, id});
             }
 
+            Map<String, Integer> existingOrder = new HashMap<>();
+            try (Cursor cursor = db.query(RECORD_TABLE,
+                    new String[]{"record_id", "sort_index"},
+                    "record_type=?", new String[]{type}, null, null, null)) {
+                while (cursor.moveToNext()) existingOrder.put(cursor.getString(0), cursor.getInt(1));
+            }
+            if (existingOrder.size() != order.length()) {
+                throw new IllegalStateException("The local submission order is incomplete.");
+            }
             for (int i = 0; i < order.length(); i++) {
                 String id = order.getString(i);
-                ContentValues position = new ContentValues();
-                position.put("sort_index", i);
-                int updated = db.update(RECORD_TABLE, position,
-                    "record_type=? AND record_id=?", new String[]{type, id});
-                if (updated != 1) throw new IllegalStateException("A submission order entry is missing.");
+                Integer previousPosition = existingOrder.get(id);
+                if (previousPosition == null) {
+                    throw new IllegalStateException("A submission order entry is missing.");
+                }
+                if (previousPosition.intValue() != i) {
+                    ContentValues position = new ContentValues();
+                    position.put("sort_index", i);
+                    int updated = db.update(RECORD_TABLE, position,
+                        "record_type=? AND record_id=?", new String[]{type, id});
+                    if (updated != 1) throw new IllegalStateException("A submission position could not be updated.");
+                }
             }
 
             db.setTransactionSuccessful();
