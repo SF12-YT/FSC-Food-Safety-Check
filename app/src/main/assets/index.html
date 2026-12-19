@@ -1,5 +1,101 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#edf5f9"><title>FOSCH — Food Safety Check</title>
+<script>
+/*
+ * Keep contributor submissions out of WebView localStorage. Android WebView
+ * has a comparatively small per-origin quota, while the submission history
+ * must remain on-device for pending-status tracking and offline access.
+ *
+ * On first launch after upgrade, move the existing arrays into the app's
+ * SQLite store before the application reads them. The legacy copy is removed
+ * only after SQLite confirms the write, so an interrupted migration is safe.
+ */
+(function () {
+  "use strict";
+  var bridge = window.FOSCHBridge;
+  if (!bridge ||
+      typeof bridge.getSubmissionData !== "function" ||
+      typeof bridge.setSubmissionData !== "function" ||
+      typeof bridge.removeSubmissionData !== "function" ||
+      !window.Storage || !window.Storage.prototype) return;
+
+  var storage = window.localStorage;
+  var prototype = window.Storage.prototype;
+  var originalGet = prototype.getItem;
+  var originalSet = prototype.setItem;
+  var originalRemove = prototype.removeItem;
+  var originalClear = prototype.clear;
+  var supportedKeys = ["fosch-contrib", "fosch-corrections"];
+  var nativeKeys = Object.create(null);
+  var storageError = "\u0000FOSCH_STORAGE_ERROR";
+
+  supportedKeys.forEach(function (key) {
+    try {
+      var nativeValue = bridge.getSubmissionData(key);
+      if (nativeValue === storageError) return;
+
+      var legacyValue = originalGet.call(storage, key);
+      if (nativeValue === null || typeof nativeValue === "undefined") {
+        if (legacyValue !== null && bridge.setSubmissionData(key, legacyValue) !== true) return;
+      }
+
+      // Do not remove the old copy until the database contains the migrated value.
+      if (legacyValue !== null) originalRemove.call(storage, key);
+      nativeKeys[key] = true;
+    } catch (error) {
+      console.warn("FOSCH could not migrate " + key + " to app storage:", error);
+    }
+  });
+
+  if (!Object.keys(nativeKeys).length) return;
+
+  try {
+    prototype.getItem = function (key) {
+      var name = String(key);
+      if (this === storage && nativeKeys[name]) {
+        var value = bridge.getSubmissionData(name);
+        if (value === storageError) throw new Error("FOSCH could not read its local submission database.");
+        return value === undefined ? null : value;
+      }
+      return originalGet.call(this, key);
+    };
+    prototype.setItem = function (key, value) {
+      var name = String(key);
+      if (this === storage && nativeKeys[name]) {
+        if (bridge.setSubmissionData(name, String(value)) !== true) {
+          throw new Error("FOSCH could not write to its local submission database.");
+        }
+        return;
+      }
+      return originalSet.call(this, key, value);
+    };
+    prototype.removeItem = function (key) {
+      var name = String(key);
+      if (this === storage && nativeKeys[name]) {
+        if (bridge.removeSubmissionData(name) !== true) {
+          throw new Error("FOSCH could not remove local submission data.");
+        }
+        return;
+      }
+      return originalRemove.call(this, key);
+    };
+    if (typeof originalClear === "function") {
+      prototype.clear = function () {
+        originalClear.call(this);
+        if (this === storage) {
+          supportedKeys.forEach(function (key) {
+            if (nativeKeys[key] && bridge.removeSubmissionData(key) !== true) {
+              throw new Error("FOSCH could not clear local submission data.");
+            }
+          });
+        }
+      };
+    }
+  } catch (error) {
+    console.warn("FOSCH could not activate app-backed submission storage:", error);
+  }
+})();
+</script>
 <script>/* Read Android's persisted theme before the first WebView paint; use localStorage for legacy installs. */(function(){var p="system",nativePreference="";try{if(window.FOSCHBridge&&typeof window.FOSCHBridge.getThemePreference==="function")nativePreference=String(window.FOSCHBridge.getThemePreference()||"").toLowerCase();}catch(e){}try{var v=JSON.parse(localStorage.getItem("fosch-prefs")||"{}");if(["light","dark","system"].indexOf(v.theme)>=0)p=v.theme;}catch(e){}if(["light","dark","system"].indexOf(nativePreference)>=0)p=nativePreference;var d=p==="dark"||(p==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.documentElement.style.colorScheme=d?"dark":"light";})();</script>
 <style>
 :root{color-scheme:light;--bg:#f2fbff;--panel:#fff;--text:#173247;--muted:#60798a;--line:#d4eaf4;--blue:#007d9e;--blue2:#d9f5ff;--warn:#fff5e1;--warntext:#73531a;--shadow:none}
@@ -1997,19 +2093,19 @@ const updated={...(editing&&prefillProduct?prefillProduct:{}),id:editingDraftId|
 if(correcting){
  const correctionBarcode=String(scannedBarcode||(correctionOriginalProduct&&correctionOriginalProduct.barcode)||"");updated.barcode=correctionBarcode;const correction={...(editingCorrectionDraftId?correctionReports.find(c=>String(c.id||"")===String(editingCorrectionDraftId)||String(c.id||"")===String(editingCorrectionDraftId)):{}),id:editingCorrectionDraftId||makeDraftId(),kind:"product-correction",target:name,message:"Suggested corrections to product details",originalProduct:{...(correctionOriginalProduct||{})},suggestedProduct:{...updated,brand,name},brand,name,ingredients,cultures,sizeLabel,producedIn,producedInPercentage,nutritionInfo,claims:labelDetails.claims,mayContain:labelDetails.mayContain,barcode:correctionBarcode,country:countryCode,photos:[...currentPhotoData],photo:currentPhotoData[0]||"",date:new Date().toISOString(),status:"unverified-local-correction",limitDate:todayDateKey()};
  const idx=correctionReports.findIndex(c=>String(c.id||"")===String(editingCorrectionDraftId||""));const backup=idx>=0?correctionReports[idx]:null;if(idx>=0)correctionReports[idx]=correction;else correctionReports.unshift(correction);
- try{localStorage.setItem("fosch-corrections",JSON.stringify(correctionReports))}catch(err){if(idx>=0)correctionReports[idx]=backup;else correctionReports.shift();alert("This correction draft may be too large for local storage. Remove some photos, then try again.");return}
+ try{localStorage.setItem("fosch-corrections",JSON.stringify(correctionReports))}catch(err){if(idx>=0)correctionReports[idx]=backup;else correctionReports.shift();console.error("FOSCH correction submission save failed:",err);alert("FOSCH could not save this correction on the device. Your existing submissions have been retained. Please retry.");return}
  if(idx>=0&&hasCloudSubmission(correction))updatePendingSubmissionOnCloud(correction,"product_correction");else if(idx<0&&window.FOSCHCloud)window.FOSCHCloud.queueSubmission(correction,"product_correction").then(function(result){if(!result.ok)console.warn("FOSCH cloud sync queued:",result.message);if(page==="savedDrafts"||page==="correctionDraftDetail")render()});
  correctionMode=false;editingCorrectionDraftId=null;correctionOriginalProduct=null;prefillProduct=null;contributionFormState=null;currentPhotoData=[];microgramReminderShownForContribution=false;ignoredIngredientSuggestionKeys=new Set();page="savedDrafts";save();render();return;
 }
 const duplicate=contributions.find(c=>String(c.id||"")!==String(editingDraftId||"")&&String(c.country||"").toUpperCase()===countryCode&&String(c.barcode||"")===String(scannedBarcode||"")&&String(c.productKey||stableProductKey(countryCode,c.brand||"",c.name||""))===productKey&&normalisePackageSizeKey(c.sizeLabel||"")===normalisePackageSizeKey(sizeLabel));
 if(!editing&&duplicate){alert("A submission for this product, barcode and package size already exists. Opening it instead of creating a duplicate.");viewingDraftId=duplicate.id;page="draftDetail";render();return}
 let oldIndex=-1;if(editing){oldIndex=contributions.findIndex(c=>String(c.id||"")===String(editingDraftId));if(oldIndex<0){alert("This draft could not be found. Please open it again from My Submissions.");editingDraftId=null;prefillProduct=null;contributionFormState=null;render();return}contributions[oldIndex]=updated}else contributions.unshift(updated);
-try{save();saveBrandIndexCompat(brand,countryCode);saveMarketBrand(brand,countryCode);saveMarketProduct(updated)}catch(err){if(editing&&oldIndex>=0)contributions[oldIndex]=prefillProduct;else contributions.shift();alert("This draft may be too large for local storage. Remove some photos or use fewer photos, then try again.");return}
+try{save();saveBrandIndexCompat(brand,countryCode);saveMarketBrand(brand,countryCode);saveMarketProduct(updated)}catch(err){if(editing&&oldIndex>=0)contributions[oldIndex]=prefillProduct;else contributions.shift();console.error("FOSCH product submission save failed:",err);alert("FOSCH could not save this submission on the device. Your existing submissions have been retained. Please retry.");return}
 if(editing&&hasCloudSubmission(updated))updatePendingSubmissionOnCloud(updated,"product");else if(!editing&&window.FOSCHCloud)window.FOSCHCloud.queueSubmission(updated,"product").then(function(result){if(!result.ok)console.warn("FOSCH cloud sync queued:",result.message);if(page==="draftDetail"&&viewingDraftId===updated.id)render()});scannedBarcode="";currentPhotoData=[];microgramReminderShownForContribution=false;prefillProduct=null;contributionFormState=null;editingDraftId=null;lookupMarketOverride="";chosenBrandName="";selectedProductSuggestion=null;currentBrandSuggestions=[];currentProductSuggestions=[];ignoredIngredientSuggestionKeys=new Set();viewingDraftId=updated.id;page="draftDetail";save();render()}
 
 function saveBrandIndexCompat(brand,country){if(!brand||!country)return;const key=marketBrandStorageKey(country);try{const values=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(values))return;if(!values.some(x=>normaliseBrandKey(x)===normaliseBrandKey(brand)))values.unshift(brand);localStorage.setItem(key,JSON.stringify(values.slice(0,1000)))}catch(e){}}
 
-function submitCorrection(e){e.preventDefault();const editing=!!editingSimpleCorrectionDraftId;if(!editing&&contributionLimitReached()){alert("You have reached the limit of 10 contributions today. Try again tomorrow.");render();return}const message=document.getElementById("correctionText").value.trim();if(!message){alert("Please describe the correction.");return}const source=document.getElementById("correctionSource").value.trim();const index=editing?correctionReports.findIndex(c=>String(c.id||"")===String(editingSimpleCorrectionDraftId)):-1;const previous=index>=0?correctionReports[index]:null;if(previous&&isRejectedRecord(previous)){alert("Rejected submissions are read-only and cannot be changed.");return}const updated={...(previous||{}),id:editingSimpleCorrectionDraftId||makeDraftId(),target:correctionTarget||selected||"Product lookup",message,source,photos:[...currentPhotoData],photo:currentPhotoData[0]||"",date:new Date().toISOString(),limitDate:previous&&previous.limitDate||todayDateKey()};if(index>=0)correctionReports[index]=updated;else correctionReports.unshift(updated);try{localStorage.setItem("fosch-corrections",JSON.stringify(correctionReports))}catch(err){if(index>=0)correctionReports[index]=previous;else correctionReports.shift();alert("This correction draft may be too large for local storage. Remove some photos and try again.");return}if(editing&&hasCloudSubmission(updated))updatePendingSubmissionOnCloud(updated,"correction");else if(!editing&&window.FOSCHCloud)window.FOSCHCloud.queueSubmission(updated,"correction").then(function(result){if(!result.ok)console.warn("FOSCH cloud sync queued:",result.message);if(page==="savedDrafts"||page==="correctionDraftDetail")render()});currentPhotoData=[];editingSimpleCorrectionDraftId=null;correctionTarget=null;if(editing){page="savedDrafts";render();return}page="productLookup";if(pageHistory.length&&pageHistory[pageHistory.length-1]==="productLookup"){pageHistory.pop();pageScrollHistory.pop();}suppressNextHistoryPush=true;render()}
+function submitCorrection(e){e.preventDefault();const editing=!!editingSimpleCorrectionDraftId;if(!editing&&contributionLimitReached()){alert("You have reached the limit of 10 contributions today. Try again tomorrow.");render();return}const message=document.getElementById("correctionText").value.trim();if(!message){alert("Please describe the correction.");return}const source=document.getElementById("correctionSource").value.trim();const index=editing?correctionReports.findIndex(c=>String(c.id||"")===String(editingSimpleCorrectionDraftId)):-1;const previous=index>=0?correctionReports[index]:null;if(previous&&isRejectedRecord(previous)){alert("Rejected submissions are read-only and cannot be changed.");return}const updated={...(previous||{}),id:editingSimpleCorrectionDraftId||makeDraftId(),target:correctionTarget||selected||"Product lookup",message,source,photos:[...currentPhotoData],photo:currentPhotoData[0]||"",date:new Date().toISOString(),limitDate:previous&&previous.limitDate||todayDateKey()};if(index>=0)correctionReports[index]=updated;else correctionReports.unshift(updated);try{localStorage.setItem("fosch-corrections",JSON.stringify(correctionReports))}catch(err){if(index>=0)correctionReports[index]=previous;else correctionReports.shift();console.error("FOSCH simple correction save failed:",err);alert("FOSCH could not save this correction on the device. Your existing submissions have been retained. Please retry.");return}if(editing&&hasCloudSubmission(updated))updatePendingSubmissionOnCloud(updated,"correction");else if(!editing&&window.FOSCHCloud)window.FOSCHCloud.queueSubmission(updated,"correction").then(function(result){if(!result.ok)console.warn("FOSCH cloud sync queued:",result.message);if(page==="savedDrafts"||page==="correctionDraftDetail")render()});currentPhotoData=[];editingSimpleCorrectionDraftId=null;correctionTarget=null;if(editing){page="savedDrafts";render();return}page="productLookup";if(pageHistory.length&&pageHistory[pageHistory.length-1]==="productLookup"){pageHistory.pop();pageScrollHistory.pop();}suppressNextHistoryPush=true;render()}
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if(prefs.theme==="system"){theme();render()}});render();
 let lastSubmissionStatusRefreshAt=0;
 window.onFOSCHAppForeground=function(){const now=Date.now();if(now-lastSubmissionStatusRefreshAt<2500)return;lastSubmissionStatusRefreshAt=now;if(!window.FOSCHCloud){window.foschAppForegroundSyncPending=true;return}let online=window.foschInternetOnline===true;try{if(window.FOSCHBridge&&typeof window.FOSCHBridge.checkInternetConnection==="function")online=!!window.FOSCHBridge.checkInternetConnection()}catch(ignored){}if(!online)return;if(page==="adminDashboard"&&window.FOSCHAdmin&&window.FOSCHAdmin.isAuthenticated&&window.FOSCHAdmin.isAuthenticated()){window.FOSCHAdmin.onAppForeground().catch(function(error){console.warn("FOSCH admin resume refresh failed:",error)})}syncCloudQueue();window.FOSCHCloud.syncSubmissionStatuses().then(function(changed){if(changed){try{const refreshed=JSON.parse(localStorage.getItem("fosch-contrib")||"[]");if(Array.isArray(refreshed))contributions=refreshed}catch(ignored){}if(typeof render==="function"&&(page==="savedDrafts"||page==="draftDetail"))render()}}).catch(function(error){console.warn("FOSCH submission status refresh failed:",error)})};
