@@ -20,6 +20,8 @@ The conversation then developed preliminary notes for:
 - E236–E239 — formic acid, sodium formate, calcium formate and hexamethylenetetramine.
 - E240–E243 — formaldehyde, guaiac resin, dimethyl dicarbonate and ethyl lauroyl arginate.
 - E260–E263 — acetic acid, potassium acetate/diacetate, sodium acetate/diacetate and calcium acetate.
+- E264–E266 — ammonium acetate, dehydroacetic acid and sodium dehydroacetate. See [E264–E266 notes](E264-E266.md).
+- E270 and E280–E283 — lactic acid and propionic acid/propionates. See [E270–E283 notes](E270-E283.md).
 
 The earlier notes refer to E262(i) and E262(ii) as separate subforms. Keep that distinction in the working records.
 
@@ -36,6 +38,10 @@ These are conversation-derived notes. They must not be presented as independentl
 - E242 DMDC: assessment concerns reaction products and defined beverage use conditions; no conventional ADI was derived in the cited EFSA assessment.
 - E243 LAE: retain the different EFSA, JECFA and FSANZ ADIs and the disagreement over critical endpoints (white blood cell findings versus delayed vaginal opening).
 - E260–E263: distinguish “ADI not limited/not specified” from unlimited safe consumption. Sodium, potassium and calcium contributions remain relevant. Sodium diacetate's historical JECFA entry and SCF group assessment should not be silently merged.
+- E270 is lactic acid and is primarily an acidity regulator in the sources reviewed, not a conventional preservative entry. The D(−)/DL form restriction for infant foods must not be lost when summarising the historical evaluations.
+- E280–E283 are propionic acid, sodium propionate, calcium propionate and potassium propionate, respectively. Keep E282 (calcium) and E283 (potassium) in the correct order. EFSA's 2014 summary contains an apparent E282/E283 label reversal in one sentence.
+- E280–E283: EFSA's 2014 assessment did not allocate a numerical ADI, despite concluding no safety concern for food as consumed at the then-authorised uses. Keep that separate from JECFA's historical group ADI “not limited”.
+- E267 buffered vinegar remains outstanding and should be researched before proceeding to later E-number entries. Do not silently skip it.
 
 ## Preliminary endpoint notes
 
@@ -66,5 +72,15 @@ The conversation recorded rapid absorption and glycine conjugation to hippuric a
 ### E260–E263 — acetic acid and acetates
 The notes recorded common acetate metabolism, concentration-dependent irritation from acetic acid, and generally favourable historical group assessments. Separate the identities of potassium acetate, potassium diacetate, sodium acetate, sodium diacetate and calcium acetate. The notes recorded a JECFA group ADI “not limited” for acetic acid and certain salts, while a specific sodium diacetate entry was cited as 0–15 mg/kg bw/day. These historical values and group coverage require careful primary-source verification.
 
+### E264–E266 — ammonium acetate and dehydroacetates
+See [E264–E266 notes](E264-E266.md). Key flags: E264 is an acidity regulator, not a preservative; E265/E266 have sparse and mixed human-health evidence in the cited Australian industrial-chemical assessment; and the US food authorisation is narrow and use-specific. The assessment is not a dedicated modern food-additive re-evaluation.
+
+### E270 and E280–E283 — lactic acid and propionates
+See [E270–E283 notes](E270-E283.md). Key flags:
+- E270 is mainly an acidity regulator; distinguish L(+), D(−) and DL forms, especially for infant foods. JECFA's “not limited” and SCF's “not specified” historical ADI descriptions are not unlimited-use permissions.
+- E280–E283 are the four propionate preservatives. EFSA's 2014 review found no genotoxicity or carcinogenicity concern and no safety concern at the then-authorised uses, but did not allocate a numerical ADI. The reproductive database lacked dedicated studies; potassium propionate's genotoxicity conclusion relied on read-across.
+- EFSA's E-number reversal in one summary sentence and the older FSANZ category table are explicitly flagged in the detailed file.
+
 ## Next research section
-Continue with E264–E266, but first verify the actual identities and current regulatory status of each designation. Do not assume all three are current authorised preservatives in every jurisdiction.
+
+Backfill E267 buffered vinegar before moving on to E290 and E296–E297. E268–E269 do not appear as assigned entries in the EU additive list reviewed so far; verify the register when preparing the final master list.
