@@ -22,6 +22,7 @@ The conversation then developed preliminary notes for:
 - E260–E263 — acetic acid, potassium acetate/diacetate, sodium acetate/diacetate and calcium acetate.
 - E264–E266 — ammonium acetate, dehydroacetic acid and sodium dehydroacetate. See [E264–E266 notes](E264-E266.md).
 - E270 and E280–E283 — lactic acid and propionic acid/propionates. See [E270–E283 notes](E270-E283.md).
+- E267 — buffered vinegar. See [E267 research notes](E267-buffered-vinegar.md).
 
 The earlier notes refer to E262(i) and E262(ii) as separate subforms. Keep that distinction in the working records.
 
@@ -41,7 +42,7 @@ These are conversation-derived notes. They must not be presented as independentl
 - E270 is lactic acid and is primarily an acidity regulator in the sources reviewed, not a conventional preservative entry. The D(−)/DL form restriction for infant foods must not be lost when summarising the historical evaluations.
 - E280–E283 are propionic acid, sodium propionate, calcium propionate and potassium propionate, respectively. Keep E282 (calcium) and E283 (potassium) in the correct order. EFSA's 2014 summary contains an apparent E282/E283 label reversal in one sentence.
 - E280–E283: EFSA's 2014 assessment did not allocate a numerical ADI, despite concluding no safety concern for food as consumed at the then-authorised uses. Keep that separate from JECFA's historical group ADI “not limited”.
-- E267 buffered vinegar remains outstanding and should be researched before proceeding to later E-number entries. Do not silently skip it.
+- E267 buffered vinegar is now covered in a separate file. EFSA's 2022 opinion relied on constituent-based reasoning rather than new E267-specific toxicology studies; it found no concern at proposed maximum/typical uses but could not conclude for unquantified quantum-satis exposure. Preserve the impurity-specification and sodium-exposure caveats.
 
 ## Preliminary endpoint notes
 
@@ -75,6 +76,9 @@ The notes recorded common acetate metabolism, concentration-dependent irritation
 ### E264–E266 — ammonium acetate and dehydroacetates
 See [E264–E266 notes](E264-E266.md). Key flags: E264 is an acidity regulator, not a preservative; E265/E266 have sparse and mixed human-health evidence in the cited Australian industrial-chemical assessment; and the US food authorisation is narrow and use-specific. The assessment is not a dedicated modern food-additive re-evaluation.
 
+### E267 — buffered vinegar
+See [E267 research notes](E267-buffered-vinegar.md). E267 is a defined vinegar-derived mixture (principally acetic acid and sodium/potassium acetate), not a single pure substance. EFSA's 2022 safety conclusion was constituent-based: no concern at proposed maximum/typical use levels, but no conclusion for quantum-satis uses because exposure could not be estimated. No direct E267-specific genotoxicity, carcinogenicity, reproductive or developmental studies were submitted. EFSA identified a toxic-element specification issue; the final EU specification caps arsenic, lead, cadmium and mercury at 0.05 mg/kg each. EU authorisation is restricted to specified food categories. The April 2026 Australia/New Zealand Schedule 15 compilation reviewed did not list E267.
+
 ### E270 and E280–E283 — lactic acid and propionates
 See [E270–E283 notes](E270-E283.md). Key flags:
 - E270 is mainly an acidity regulator; distinguish L(+), D(−) and DL forms, especially for infant foods. JECFA's “not limited” and SCF's “not specified” historical ADI descriptions are not unlimited-use permissions.
@@ -83,4 +87,4 @@ See [E270–E283 notes](E270-E283.md). Key flags:
 
 ## Next research section
 
-Backfill E267 buffered vinegar before moving on to E290 and E296–E297. E268–E269 do not appear as assigned entries in the EU additive list reviewed so far; verify the register when preparing the final master list.
+Next: E290 (carbon dioxide), then E296–E297 (malic and fumaric acids). Verify whether each is functioning as a preservative, acidity regulator or another additive class rather than assuming the whole E-number range consists of preservatives. E268–E269 do not appear as assigned entries in the EU additive list reviewed so far; verify the register when preparing the final master list.
