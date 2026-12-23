@@ -91,6 +91,8 @@ See [E270–E283 notes](E270-E283.md). Key flags:
 - E280–E283 are the four propionate preservatives. EFSA's 2014 review found no genotoxicity or carcinogenicity concern and no safety concern at the then-authorised uses, but did not allocate a numerical ADI. The reproductive database lacked dedicated studies; potassium propionate's genotoxicity conclusion relied on read-across.
 - EFSA's E-number reversal in one summary sentence and the older FSANZ category table are explicitly flagged in the detailed file.
 
-## Next research section
+## Adjacent antioxidant research
 
-Next: E300–E304 (ascorbic acid and its derivatives). These are primarily antioxidant additives rather than conventional preservatives; confirm functions and each jurisdiction's permissions individually. E268–E269 do not appear as assigned entries in the EU additive list reviewed so far; verify the register when preparing the final master list.
+The next adjacent batch, E300–E304, is classified primarily as antioxidants rather than conventional microbial preservatives. To keep the E200–E299 preservative archive correctly scoped, those notes are stored separately in [research/antioxidants](../antioxidants/README.md), with the detailed [E300–E304 research file](../antioxidants/E300-E304.md).
+
+The E268–E269 designations do not appear as assigned entries in the EU additive list reviewed so far; verify the register when preparing the final E-number master list. Continue to distinguish missing designations, historical numbers and jurisdiction-specific permissions.
