@@ -23,6 +23,8 @@ The conversation then developed preliminary notes for:
 - E264–E266 — ammonium acetate, dehydroacetic acid and sodium dehydroacetate. See [E264–E266 notes](E264-E266.md).
 - E270 and E280–E283 — lactic acid and propionic acid/propionates. See [E270–E283 notes](E270-E283.md).
 - E267 — buffered vinegar. See [E267 research notes](E267-buffered-vinegar.md).
+- E290, E296 and E297 — carbon dioxide, malic acid and fumaric acid. See [E290, E296 and E297 research notes](E290-E297.md).
+
 
 The earlier notes refer to E262(i) and E262(ii) as separate subforms. Keep that distinction in the working records.
 
@@ -87,4 +89,4 @@ See [E270–E283 notes](E270-E283.md). Key flags:
 
 ## Next research section
 
-Next: E290 (carbon dioxide), then E296–E297 (malic and fumaric acids). Verify whether each is functioning as a preservative, acidity regulator or another additive class rather than assuming the whole E-number range consists of preservatives. E268–E269 do not appear as assigned entries in the EU additive list reviewed so far; verify the register when preparing the final master list.
+Next: E300–E304 (ascorbic acid and its derivatives). These are primarily antioxidant additives rather than conventional preservatives; confirm functions and each jurisdiction's permissions individually. E268–E269 do not appear as assigned entries in the EU additive list reviewed so far; verify the register when preparing the final master list.
