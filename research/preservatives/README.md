@@ -45,6 +45,7 @@ These are conversation-derived notes. They must not be presented as independentl
 - E280–E283 are propionic acid, sodium propionate, calcium propionate and potassium propionate, respectively. Keep E282 (calcium) and E283 (potassium) in the correct order. EFSA's 2014 summary contains an apparent E282/E283 label reversal in one sentence.
 - E280–E283: EFSA's 2014 assessment did not allocate a numerical ADI, despite concluding no safety concern for food as consumed at the then-authorised uses. Keep that separate from JECFA's historical group ADI “not limited”.
 - E267 buffered vinegar is now covered in a separate file. EFSA's 2022 opinion relied on constituent-based reasoning rather than new E267-specific toxicology studies; it found no concern at proposed maximum/typical uses but could not conclude for unquantified quantum-satis exposure. Preserve the impurity-specification and sodium-exposure caveats.
+- E290 is the only item in the E290/E296/E297 batch explicitly classified as a preservative by JECFA; E296 and E297 are primarily acidity regulators/flavouring agents. EFSA's 2026 work programme lists all three as outstanding re-evaluations. Keep the old JECFA ADI histories separate from a current EFSA conclusion.
 
 ## Preliminary endpoint notes
 
@@ -80,6 +81,9 @@ See [E264–E266 notes](E264-E266.md). Key flags: E264 is an acidity regulator, 
 
 ### E267 — buffered vinegar
 See [E267 research notes](E267-buffered-vinegar.md). E267 is a defined vinegar-derived mixture (principally acetic acid and sodium/potassium acetate), not a single pure substance. EFSA's 2022 safety conclusion was constituent-based: no concern at proposed maximum/typical use levels, but no conclusion for quantum-satis uses because exposure could not be estimated. No direct E267-specific genotoxicity, carcinogenicity, reproductive or developmental studies were submitted. EFSA identified a toxic-element specification issue; the final EU specification caps arsenic, lead, cadmium and mercury at 0.05 mg/kg each. EU authorisation is restricted to specified food categories. The April 2026 Australia/New Zealand Schedule 15 compilation reviewed did not list E267.
+
+### E290, E296 and E297 — carbon dioxide, malic acid and fumaric acid
+See [E290, E296 and E297 research notes](E290-E297.md). E290 has JECFA preservative, carbonating-agent, propellant, freezing-agent and extraction-solvent functions; its 1985 JECFA ADI is “not specified” and no toxicological monograph was prepared. E296 and E297 are chiefly acidity regulators/flavouring agents. Malic acid's E296 specification has an unresolved stereochemical identity issue noted by EFSA in 2024; historical JECFA “not specified” group ADI and infant qualification must be preserved, including the D(−)/D(+) source-label discrepancy. Fumaric acid's older numerical JECFA ADI (0–6 mg/kg bw/day) was superseded by the group ADI “not specified” in 1989, maintained in 1999. Both historical toxicology packages are old. EFSA's 2026 programme lists E290, E296 and E297 as outstanding re-evaluations.
 
 ### E270 and E280–E283 — lactic acid and propionates
 See [E270–E283 notes](E270-E283.md). Key flags:
