@@ -17,6 +17,7 @@ Do not treat:
 ## Contents
 
 - [Preservatives research notes](preservatives/README.md)
+- [Antioxidants research notes](antioxidants/README.md)
 - [Colours research framework and status](colours/README.md)
 
 ## Agreed workflow
