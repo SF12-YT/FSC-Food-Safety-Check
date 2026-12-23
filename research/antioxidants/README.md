@@ -10,6 +10,7 @@
 - [E306–E309 — Tocopherol-rich extract and tocopherols](E306-E309.md)
 - [E310–E312 — Propyl gallate, octyl gallate and dodecyl gallate](E310-E312.md)
 - [E313–E316 — Ethyl gallate, guaiac resin and erythorbates](E313-E316.md)
+- [INS 317–318 — Potassium and calcium isoascorbates](INS317-INS318.md)
 
 ## Classification notes
 
@@ -29,6 +30,9 @@
 - E315/E316 erythorbic acid and sodium erythorbate have two distinct group-ADI histories: JECFA “not specified” (1990), and SCF/EFSA 6 mg/kg bw/day retained in EFSA's 2016 re-evaluation. Their EFSA database had no dedicated reproductive or chronic toxicity studies, although prenatal developmental findings were reassuring.
 - E315/E316's older genotoxicity evidence contained selected weak/equivocal/positive assay results; preserve these alongside EFSA's overall no-concern conclusion and the limitations of individual studies.
 - Keep the high-dose sodium-erythorbate tumour-promotion findings in chemically initiated animals distinct from direct carcinogenicity studies. JECFA interpreted the effect as nonspecific to erythorbate.
+- INS 317 potassium isoascorbate and INS 318 calcium isoascorbate are in the Codex INS as antioxidants, but Codex expressly warns that INS inclusion does not imply evaluation by JECFA or approval for use. No separate JECFA ADI/specification or EFSA evaluation was located for either salt.
+- Do not call INS 317 and INS 318 official EU E-numbers. The EU positive list reviewed does not list them; the Australia/New Zealand Schedule 15 compilation dated 30 April 2026 does not list them either. Singapore's SFA guide dated 31 May 2024 does list both under Regulation 19(2)(a) at GMP, subject to its underlying Food Regulations.
+- Do not transfer the E315/E316 ADI to INS 317/318. Their relationship as erythorbate salts is a plausible chemical read-across, not an assessment performed by EFSA/JECFA in the records reviewed.
 
 ## Quality standards
 
@@ -38,8 +42,9 @@
 4. Keep read-across, absent studies and negative study results distinct.
 5. Do not treat an EFSA nutrient UL as a food-additive ADI.
 6. Do not transfer an ADI between structurally related additives unless the evaluating authority explicitly supports the read-across.
-7. Verify current authoritative legal text before entering a product-level authorisation conclusion.
+7. INS inclusion is a naming/identification entry, not evidence of JECFA evaluation, GSFA permission or national authorisation.
+8. Verify current authoritative legal text before entering a product-level authorisation conclusion.
 
 ## Next coverage
 
-Review E317–E318 (potassium and calcium isoascorbates) as separate INS designations. Verify whether either is a current assigned EU E-number or has a live food-category permission in each jurisdiction before treating it as an authorised additive.
+Proceed with E319–E321: tertiary-butylhydroquinone (TBHQ), butylated hydroxyanisole (BHA) and butylated hydroxytoluene (BHT). Keep their substance-specific assessments, ADIs, exposure estimates and jurisdictional use limits separate; do not treat the three as a single toxicological entity.
