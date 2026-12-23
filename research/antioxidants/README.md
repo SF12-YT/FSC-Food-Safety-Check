@@ -9,6 +9,7 @@
 - [E300–E304 — Ascorbic acid, ascorbate salts and ascorbyl esters](E300-E304.md)
 - [E306–E309 — Tocopherol-rich extract and tocopherols](E306-E309.md)
 - [E310–E312 — Propyl gallate, octyl gallate and dodecyl gallate](E310-E312.md)
+- [E313–E316 — Ethyl gallate, guaiac resin and erythorbates](E313-E316.md)
 
 ## Classification notes
 
@@ -22,7 +23,13 @@
 - E310–E312 are gallate antioxidants. EFSA established a separate ADI of 0.5 mg/kg bw/day for E310 (2014), while E311 and E312 had insufficient evidence for an ADI in the 2015 EFSA reviews. Do not transfer E310's ADI to the longer-chain gallates.
 - EU E311 and E312 were removed from the Union list in 2018 due to the absence of adequate toxicological data, not because harm was affirmatively demonstrated. Australia/New Zealand Schedule 15 retains category-specific permissions for all three gallates in edible oils and oil emulsions; E310 also has a chewing-gum permission.
 - The EU E310 impurity specification changed in 2024: the manufacturing definition now specifies sulphuric-acid catalysis and lower arsenic, lead and mercury limits. Use the post-2024 specification.
- 
+- E313 / INS 313 ethyl gallate has no JECFA evaluation or ADI located in the sources reviewed. A Codex commodity-committee report records its deletion from a specific fish-product additive list because it had not been cleared by JECFA. Do not transfer another gallate's ADI.
+- E314 / INS 314 guaiac resin has an old JECFA ADI of 0–2.5 mg/kg bw (1973). The 2000 JECFA monograph updated specifications, not its toxicological ADI. The old toxicity evidence is not a modern guideline package.
+- Do not silently merge the historical “E241” guaiac-resin label encountered in older material with JECFA's INS 314 identity.
+- E315/E316 erythorbic acid and sodium erythorbate have two distinct group-ADI histories: JECFA “not specified” (1990), and SCF/EFSA 6 mg/kg bw/day retained in EFSA's 2016 re-evaluation. Their EFSA database had no dedicated reproductive or chronic toxicity studies, although prenatal developmental findings were reassuring.
+- E315/E316's older genotoxicity evidence contained selected weak/equivocal/positive assay results; preserve these alongside EFSA's overall no-concern conclusion and the limitations of individual studies.
+- Keep the high-dose sodium-erythorbate tumour-promotion findings in chemically initiated animals distinct from direct carcinogenicity studies. JECFA interpreted the effect as nonspecific to erythorbate.
+
 ## Quality standards
 
 1. Distinguish toxicological conclusions from legal permissions and from functional-class designations.
@@ -35,4 +42,4 @@
 
 ## Next coverage
 
-Proceed through the next antioxidant designations in numerical order, verifying whether each assigned number is a current additive and whether it is primarily an antioxidant or has another function. Keep historical, withdrawn and unassigned numbers separate from current authorised additives.
+Review E317–E318 (potassium and calcium isoascorbates) as separate INS designations. Verify whether either is a current assigned EU E-number or has a live food-category permission in each jurisdiction before treating it as an authorised additive.
