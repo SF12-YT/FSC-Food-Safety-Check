@@ -9,6 +9,7 @@
 - [E325–E327 — Sodium, potassium and calcium lactates](E325-E327.md)
 - [INS 328–329 and E330 — Ammonium lactate, magnesium lactate and citric acid](E328-E330.md)
 - [E331–E333 — Sodium, potassium and calcium citrates](E331-E333.md)
+- [E334–E337 — Tartaric acid and tartrate salts](E334-E337.md)
 
 ## Classification notes
 
@@ -24,6 +25,10 @@
 
 - E331–E333 are covered by a historical JECFA group evaluation of citric acid and sodium, potassium and calcium salts. Individual E-number subforms differ; do not imply every subform has a separate modern toxicological monograph.
 - EFSA's 2026 data call requested analytical/use-level data for E330–E333, and its October 2026 re-evaluation-preparation grant call lists the individual E331(i)–(iii), E332(i)–(ii) and E333(i)–(iii) entries. These are preparatory activities, not completed new safety opinions.
+
+- EFSA's 2020 group ADI for L(+)-tartaric acid and the E334–E337/E354 tartrates is 240 mg/kg bw/day expressed as tartaric acid; it withdrew the earlier 30 mg/kg bw/day value for this group. The EFSA ADI does not apply to D(-)-, DL- or meso-tartrate.
+- The 2020 EFSA opinion found no genotoxicity concern on a weight-of-evidence basis and no carcinogenicity indication in the chronic rat study, but no dedicated reproductive-toxicity studies were available.
+- EU Regulation 2024/1451 amended the combined category permissions from 16 December 2024; do not rely on historical Group I permissions.
 
 ## Quality standards
 
