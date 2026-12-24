@@ -12,6 +12,8 @@
 - [E313–E316 — Ethyl gallate, guaiac resin and erythorbates](E313-E316.md)
 - [INS 317–318 — Potassium and calcium isoascorbates](INS317-INS318.md)
 
+- [E322 and INS 323–324 — Lecithins, anoxomer and numbering caveat](E322-INS323-INS324.md)
+
 ## Classification notes
 
 - E300–E304 are primarily antioxidants, not conventional microbial preservatives.
@@ -49,4 +51,4 @@
 
 ## Next coverage
 
-E319–E321 are covered in E319-E321.md. Next entries should be classified by technological function before being placed in the antioxidant or other functional archive.
+E319–E321 and E322/INS 323–324 are covered. INS 324 is retained only as a numbering/status note; it is not treated as a current EU E-number permission. Further entries should be classified by technological function before being placed in this or another functional archive.
