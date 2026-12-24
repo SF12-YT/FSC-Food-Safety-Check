@@ -18,6 +18,7 @@ Do not treat:
 
 - [Preservatives research notes](preservatives/README.md)
 - [Antioxidants research notes](antioxidants/README.md)
+- [Acidity regulators research notes](acidity-regulators/README.md)
 - [Colours research framework and status](colours/README.md)
 
 ## Agreed workflow
