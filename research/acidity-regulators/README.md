@@ -10,6 +10,7 @@
 - [INS 328–329 and E330 — Ammonium lactate, magnesium lactate and citric acid](E328-E330.md)
 - [E331–E333 — Sodium, potassium and calcium citrates](E331-E333.md)
 - [E334–E337 — Tartaric acid and tartrate salts](E334-E337.md)
+- [E350–E352 — Sodium, potassium and calcium malates](E350-E352.md)
 
 ## Classification notes
 
@@ -29,6 +30,10 @@
 - EFSA's 2020 group ADI for L(+)-tartaric acid and the E334–E337/E354 tartrates is 240 mg/kg bw/day expressed as tartaric acid; it withdrew the earlier 30 mg/kg bw/day value for this group. The EFSA ADI does not apply to D(-)-, DL- or meso-tartrate.
 - The 2020 EFSA opinion found no genotoxicity concern on a weight-of-evidence basis and no carcinogenicity indication in the chronic rat study, but no dedicated reproductive-toxicity studies were available.
 - EU Regulation 2024/1451 amended the combined category permissions from 16 December 2024; do not rely on historical Group I permissions.
+
+- EU and Codex/JECFA sub-indices for sodium malates are reversed: EU E350(i) is disodium and E350(ii) monosodium, while INS 350(i) is monosodium and INS 350(ii) disodium. Match by chemical name, never by suffix alone.
+- The historical JECFA/SCF group ADI for malic acid and malates is “not specified”. EFSA's 1 July 2024 call for data (deadline 31 December 2024) sought data for E296 and E350–E352 but is not a completed safety opinion.
+- EFSA flagged low solubility of E352(i) calcium malate as a reason to request information confirming that conventional risk assessment is adequate; this is not proof of nanoparticles or harm.
 
 ## Quality standards
 
