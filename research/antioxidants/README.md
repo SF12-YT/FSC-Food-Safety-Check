@@ -34,6 +34,8 @@
 - Do not call INS 317 and INS 318 official EU E-numbers. The EU positive list reviewed does not list them; the Australia/New Zealand Schedule 15 compilation dated 30 April 2026 does not list them either. Singapore's SFA guide dated 31 May 2024 does list both under Regulation 19(2)(a) at GMP, subject to its underlying Food Regulations.
 - Do not transfer the E315/E316 ADI to INS 317/318. Their relationship as erythorbate salts is a plausible chemical read-across, not an assessment performed by EFSA/JECFA in the records reviewed.
 
+- E319–E321 are synthetic antioxidant additives, not antimicrobial preservatives. Keep TBHQ, BHA and BHT assessments and ADIs separate; do not transfer values between them. EFSA's BHA assessment records forestomach-specific findings and a potential endocrine-effects literature; its BHT assessment uses a two-generation reproductive-study NOAEL; TBHQ's 2016 EFSA output is a refined exposure assessment rather than a new toxicological re-evaluation.
+
 ## Quality standards
 
 1. Distinguish toxicological conclusions from legal permissions and from functional-class designations.
@@ -47,4 +49,4 @@
 
 ## Next coverage
 
-Proceed with E319–E321: tertiary-butylhydroquinone (TBHQ), butylated hydroxyanisole (BHA) and butylated hydroxytoluene (BHT). Keep their substance-specific assessments, ADIs, exposure estimates and jurisdictional use limits separate; do not treat the three as a single toxicological entity.
+E319–E321 are covered in E319-E321.md. Next entries should be classified by technological function before being placed in the antioxidant or other functional archive.
