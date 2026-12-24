@@ -11,6 +11,7 @@
 - [E331–E333 — Sodium, potassium and calcium citrates](E331-E333.md)
 - [E334–E337 — Tartaric acid and tartrate salts](E334-E337.md)
 - [E350–E352 — Sodium, potassium and calcium malates](E350-E352.md)
+- [E353–E354 — Metatartaric acid and calcium tartrate](E353-E354.md)
 
 ## Classification notes
 
@@ -34,6 +35,10 @@
 - EU and Codex/JECFA sub-indices for sodium malates are reversed: EU E350(i) is disodium and E350(ii) monosodium, while INS 350(i) is monosodium and INS 350(ii) disodium. Match by chemical name, never by suffix alone.
 - The historical JECFA/SCF group ADI for malic acid and malates is “not specified”. EFSA's 1 July 2024 call for data (deadline 31 December 2024) sought data for E296 and E350–E352 but is not a completed safety opinion.
 - EFSA flagged low solubility of E352(i) calcium malate as a reason to request information confirming that conventional risk assessment is adequate; this is not proof of nanoparticles or harm.
+
+- E353 metatartaric acid is a tartaric-acid polyester used as a stabiliser, especially in wine. EFSA's 2020 review included it in the L(+)-tartrate group ADI of 240 mg/kg bw/day expressed as tartaric acid, based on presumed complete pre-systemic hydrolysis. Its direct toxicology database was limited and the 18-week rat study was not usable for safety assessment.
+- E354 calcium tartrate is included in the EFSA 2020 L(+)-tartrate group ADI, but JECFA's 1983 record allocated no ADI because no food-use information was available and prepared no monograph/specification. EFSA had no reported E354 use levels and only one labelled food product in its search.
+- Keep E354's food-additive permissions separate from its use as a wine processing aid. EU Regulation 2024/1451 changed its combined category permissions from 16 December 2024.
 
 ## Quality standards
 
