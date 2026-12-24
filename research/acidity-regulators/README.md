@@ -7,6 +7,7 @@
 ## Coverage
 
 - [E325–E327 — Sodium, potassium and calcium lactates](E325-E327.md)
+- [INS 328–329 and E330 — Ammonium lactate, magnesium lactate and citric acid](E328-E330.md)
 
 ## Classification notes
 
@@ -15,6 +16,10 @@
 - The old toxicological package is not a modern guideline battery. Do not convert missing endpoint-specific studies into negative findings.
 - Keep sodium, potassium and calcium contributions separate from lactate metabolism.
 - Check the exact food category, stereochemical form and current legal conditions before recording an authorisation.
+
+- INS 328 ammonium lactate and INS 329 magnesium lactate are not automatically EU E-number authorisations. Keep INS identity, JECFA evaluation and jurisdiction-specific legal permissions separate. E330 is citric acid, an EU E-number.
+- The lactate assessments are historical and group-based; preserve the D(-)/DL infant-food qualification and the absence of long-term animal studies in the 1973 JECFA monograph.
+- E330's 2026 EFSA data call requested analytical and use-level information; it was data collection, not a completed risk assessment.
 
 ## Quality standards
 
