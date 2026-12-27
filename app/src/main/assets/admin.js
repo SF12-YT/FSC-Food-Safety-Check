@@ -67,8 +67,29 @@
     const nested = source.suggestedProduct && typeof source.suggestedProduct === "object"
       ? source.suggestedProduct
       : (source.product && typeof source.product === "object" ? source.product : {});
-    // Keep the original product as a fallback, while newer submission fields win.
-    return Object.assign({}, original, source, nested);
+    const merged = Object.assign({}, original, source, nested);
+    // A blank field in a newer suggestion must not hide a populated legacy/original value.
+    [
+      "name", "brand", "barcode", "sizeLabel", "size", "ingredients", "cultures",
+      "country", "countryCode", "country_code", "producedIn", "madeIn", "origin",
+      "countryOfOrigin", "brandLogoUrl", "officialPhoto", "productKey"
+    ].forEach(function (key) {
+      merged[key] = adminTextValue(nested[key], source[key], original[key]);
+    });
+    ["officialPhotos", "producedInCountries"].forEach(function (key) {
+      const values = [nested[key], source[key], original[key]];
+      const populated = values.find(function (value) {
+        return Array.isArray(value) && value.length > 0;
+      });
+      if (populated) merged[key] = populated;
+      else if (!Array.isArray(merged[key])) merged[key] = [];
+    });
+    const nutritionValues = [nested.nutrition, source.nutrition, original.nutrition];
+    const nutrition = nutritionValues.find(function (value) {
+      return value && typeof value === "object" && Object.keys(value).length > 0;
+    });
+    if (nutrition) merged.nutrition = nutrition;
+    return merged;
   }
   function nutritionProduct(record){return adminProductRecord(record);}
   function normaliseAdminMicrogramUnitText(value){
@@ -491,8 +512,12 @@
     const record = item && item.record || {};
     const product = adminProductRecord(record);
     if (item.kind === "correction") {
-      return String(adminTextValue(product.name, record.product_name, record.name,
-        correctionDraftProductName(record), "Product correction"));
+      const suggested = record.suggestedProduct && typeof record.suggestedProduct === "object"
+        ? record.suggestedProduct
+        : (record.product && typeof record.product === "object" ? record.product : {});
+      return String(adminTextValue(suggested.name, record.product_name,
+        record.originalProduct && record.originalProduct.name,
+        record.name, correctionDraftProductName(record), "Product correction"));
     }
     return String(adminTextValue(product.name, record.product_name, record.name, "Unnamed product"));
   }
