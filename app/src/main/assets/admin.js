@@ -327,17 +327,23 @@
         });
       });
       const photoUrlByPath = Object.create(null);
+      let evidencePhotoSigningFailed = false;
       try {
         if (photoPaths.length && typeof window.FOSCHCloud.getSubmissionPhotoUrls === "function") {
           const signedPhotos = await window.FOSCHCloud.getSubmissionPhotoUrls(photoPaths);
           (Array.isArray(signedPhotos) ? signedPhotos : []).forEach(function (entry) {
             if (entry && entry.path && entry.url) photoUrlByPath[String(entry.path)] = String(entry.url);
           });
+          evidencePhotoSigningFailed = photoPaths.length > 0 && Object.keys(photoUrlByPath).length === 0;
         }
       } catch (photoError) {
+        evidencePhotoSigningFailed = true;
         console.warn("FOSCH admin could not load private submission evidence photos:", photoError);
       }
-      lastEvidencePhotoSignedAt = Date.now();
+      // Renew every 50 minutes, but retry failed signing after about one minute.
+      lastEvidencePhotoSignedAt = evidencePhotoSigningFailed
+        ? Date.now() - 49 * 60 * 1000
+        : Date.now();
       const remoteProducts = [];
       const remoteCorrections = [];
       (response[0] || []).forEach(function (row) {
