@@ -13,8 +13,11 @@
 - [E350–E352 — Sodium, potassium and calcium malates](E350-E352.md)
 - [E353–E354 — Metatartaric acid and calcium tartrate](E353-E354.md)
 - [E355–E357 — Adipic acid, sodium adipate and potassium adipate](E355-E357.md)
+- [E359 / INS 359 — Ammonium adipate](E359-ammonium-adipate.md)
 
 - E355–E357 are acidity regulators (E355 is also a flavouring agent). JECFA's historical group ADI is 0–5 mg/kg bw; its 2025 evaluation was exposure-only and called for a modern toxicological re-evaluation. Keep the potential exposure exceedances separate from hazard conclusions.
+
+- E359 ammonium adipate is included in the 1977 JECFA group ADI for adipic acid and its potassium, sodium and ammonium salts; the toxicological monograph itself is mainly adipic-acid evidence, not a modern salt-specific dossier. JECFA's 2025 adipic-acid work was exposure-only. Australia/New Zealand lists E359 at GMP only in category 12.1.3 (salt substitute); the EU E355–357 group list names only the acid, sodium salt and potassium salt. Codex removed INS 359 GSFA provisions in 2014 because commercial-use information was not provided; this was not a toxicological finding.
 
 ## Classification notes
 
