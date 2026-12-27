@@ -370,6 +370,11 @@ html[data-theme=dark],html[data-theme=dark] body{background:#000000!important}
 .admin-status{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;background:var(--field);font-size:10px;font-weight:700;white-space:nowrap}
 .admin-status.approved{color:#167447;background:rgba(33,166,105,.13)}
 .admin-submission-image{display:block;width:min(100%,220px);max-height:180px;object-fit:contain;border-radius:12px;margin:10px 0;background:var(--bg)}
+.admin-evidence-gallery{margin:10px 0;min-width:0;max-width:100%}
+.admin-evidence-gallery>b{display:block;margin:0 0 7px;font-size:12px;color:var(--muted)}
+.admin-evidence-gallery-list{display:flex;align-items:flex-start;gap:8px;overflow-x:auto;max-width:100%;padding:2px 2px 8px;overscroll-behavior-x:contain}
+.admin-evidence-gallery-list .admin-submission-image{width:150px;min-width:150px;height:132px;max-height:132px;object-fit:contain;margin:0;background:var(--bg)}
+
 .admin-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}
 .admin-action-grid button{width:100%;min-height:40px;font-size:12px;padding:8px}
 .admin-brand-row{display:flex;align-items:center;gap:12px;min-width:0}
