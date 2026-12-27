@@ -491,6 +491,36 @@
     return Array.isArray(rows) ? rows : [];
   }
 
+  async function getSubmissionPhotoUrls(paths) {
+    if (!isAdmin()) throw new Error("Administrator sign-in is required to view submitted evidence photos.");
+    const unique = [];
+    (Array.isArray(paths) ? paths : []).forEach(function (value) {
+      const path = String(value || "");
+      const valid = /^submissions\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[1-5]-[0-9a-f]{16}\.(?:jpeg|png|webp)$/i.test(path);
+      if (valid && unique.indexOf(path) < 0 && unique.length < 2500) unique.push(path);
+    });
+    if (!unique.length) return [];
+    const signed = [];
+    // Storage accepts multiple paths in one request. Chunk large admin queues so
+    // a busy review session cannot exceed a single request's body limits.
+    for (let offset = 0; offset < unique.length; offset += 100) {
+      const batch = unique.slice(offset, offset + 100);
+      const rows = await api("POST", "/storage/v1/object/sign/" + BUCKET, JSON.stringify({
+        expiresIn: 3600,
+        paths: batch
+      }));
+      if (!Array.isArray(rows)) continue;
+      rows.forEach(function (row) {
+        if (!row || row.error || !row.path) return;
+        let url = String(row.signedURL || row.signedUrl || "");
+        if (url.charAt(0) === "/") url = SUPABASE_URL + "/storage/v1" + url;
+        if (url.indexOf(SUPABASE_URL + "/storage/v1/object/sign/" + BUCKET + "/") !== 0) return;
+        signed.push({ path: String(row.path), url: url });
+      });
+    }
+    return signed;
+  }
+
   async function syncSubmissionStatuses() {
     const storageKey = "fosch-contrib";
     let records;
@@ -728,6 +758,7 @@
     syncPending: syncPending,
     syncSubmissionStatuses: syncSubmissionStatuses,
     listSubmissions: listSubmissions,
+    getSubmissionPhotoUrls: getSubmissionPhotoUrls,
     listAuditLog: listAuditLog,
     getAdminRevision: getAdminRevision,
     adminUpdateSubmission: adminUpdateSubmission,
