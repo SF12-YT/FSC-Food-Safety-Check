@@ -15,12 +15,15 @@
 - [E355–E357 — Adipic acid, sodium adipate and potassium adipate](E355-E357.md)
 - [E359 / INS 359 — Ammonium adipate](E359-ammonium-adipate.md)
 - [E363 / INS 363 — Succinic acid](E363-succinic-acid.md)
+- [E365–E368 — Fumarate salts](E365-E368-fumarates.md)
 
 - E355–E357 are acidity regulators (E355 is also a flavouring agent). JECFA's historical group ADI is 0–5 mg/kg bw; its 2025 evaluation was exposure-only and called for a modern toxicological re-evaluation. Keep the potential exposure exceedances separate from hazard conclusions.
 
 - E359 ammonium adipate is included in the 1977 JECFA group ADI for adipic acid and its potassium, sodium and ammonium salts; the toxicological monograph itself is mainly adipic-acid evidence, not a modern salt-specific dossier. JECFA's 2025 adipic-acid work was exposure-only. Australia/New Zealand lists E359 at GMP only in category 12.1.3 (salt substitute); the EU E355–357 group list names only the acid, sodium salt and potassium salt. Codex removed INS 359 GSFA provisions in 2014 because commercial-use information was not provided; this was not a toxicological finding.
 
 - E363 succinic acid has a historical JECFA ADI “not specified” for the succinate moiety (1985). The 2023 JECFA “No ADI established” entry reflects a decision not to re-review, not a withdrawal of that earlier assessment. Keep the single-dose mouse PK and occupational MAK review separate from food-additive exposure conclusions. Australia/New Zealand permits E363 at GMP only in salt substitute category 12.1.3; US 21 CFR §184.1091 lists flavour-enhancer and pH-control uses at GMP; the EU consolidated Annex lists E363 at 6,000 mg/kg in the row reviewed.
+
+- E365–E368 fumarate salts require separate treatment. JECFA's E365 monosodium fumarate entry records the 1989 group ADI “not specified” for fumaric acid and its salts, maintained in 1999; the separate E366 potassium and E367 calcium entries still show “no ADI allocated” from 1985, with no toxicological monograph/specification. No distinct E368 ammonium fumarate JECFA record was located in the database search. Australia/New Zealand Schedule 16 lists all four as additives permitted at GMP; the current EU Union-list consolidation reviewed did not return E365–E368 entries.
 
 ## Classification notes
 
