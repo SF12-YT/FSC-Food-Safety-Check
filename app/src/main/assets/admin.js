@@ -428,9 +428,15 @@
       const remoteCorrections = [];
       (response[0] || []).forEach(function (row) {
         const payload = row.payload && typeof row.payload === "object" ? row.payload : {};
-        const nestedProduct = payload.suggestedProduct && typeof payload.suggestedProduct === "object"
-          ? payload.suggestedProduct
-          : (payload.product && typeof payload.product === "object" ? payload.product : {});
+        // Accept every product-payload shape used by current and legacy submitters.
+        // The JSON payload is the source of truth; table columns are denormalised fallbacks.
+        const nestedProduct = [
+          payload.suggestedProduct, payload.suggested_product, payload.product,
+          payload.productData, payload.product_data
+        ].find(function (candidate) {
+          return candidate && typeof candidate === "object" && !Array.isArray(candidate);
+        }) || {};
+        const hasNestedProduct = Object.keys(nestedProduct).length > 0;
         const nestedField = function () {
           for (let i = 0; i < arguments.length; i++) {
             const value = arguments[i];
@@ -443,8 +449,10 @@
           }
           return "";
         };
-        const productName = nestedField(row.product_name, nestedProduct.name, payload.name, payload.target);
-        const productSize = nestedField(row.package_size, nestedProduct.sizeLabel, nestedProduct.size, payload.sizeLabel, payload.size);
+        const productName = nestedField(nestedProduct.name, payload.name, row.product_name, payload.target);
+        const productSize = nestedField(
+          nestedProduct.sizeLabel, nestedProduct.size, payload.sizeLabel, payload.size, row.package_size
+        );
         const originalProduct = payload.originalProduct && typeof payload.originalProduct === "object"
           ? payload.originalProduct
           : (payload.original_product && typeof payload.original_product === "object" ? payload.original_product : {});
@@ -460,13 +468,16 @@
         const rowPhotos = Array.isArray(row.photo_paths) && row.photo_paths.length
           ? row.photo_paths
           : (Array.isArray(payload.photos) ? payload.photos : []);
+        const productBrand = nestedField(nestedProduct.brand, payload.brand, row.brand);
+        const productBarcode = nestedField(nestedProduct.barcode, payload.barcode, row.barcode);
+        const productCountry = nestedField(nestedProduct.country, payload.country, row.country_code);
         const mergedNestedProduct = Object.assign({}, nestedProduct, {
-          brand: nestedField(row.brand, nestedProduct.brand, payload.brand),
+          brand: productBrand,
           name: productName,
-          barcode: nestedField(row.barcode, nestedProduct.barcode, payload.barcode),
+          barcode: productBarcode,
           sizeLabel: productSize,
           ingredients: ingredientText,
-          country: nestedField(row.country_code, nestedProduct.country, payload.country)
+          country: productCountry
         });
         const record = Object.assign({}, payload, {
           id: "cloud-" + String(row.id),
@@ -477,18 +488,18 @@
           status: row.status === "approved" ? "approved-cloud" : (row.status === "rejected" ? "rejected-cloud" : "pending-cloud"),
           rejectionReason: row.rejection_reason || "",
           adminNote: row.admin_note || "",
-          barcode: nestedField(row.barcode, nestedProduct.barcode, payload.barcode),
-          brand: nestedField(row.brand, nestedProduct.brand, payload.brand),
+          barcode: productBarcode,
+          brand: productBrand,
           name: productName,
           sizeLabel: productSize,
           packageCount: nestedField(nestedProduct.packageCount, payload.packageCount) ||
             (typeof window.FOSCHParsePackageCount === "function" ? window.FOSCHParsePackageCount(productSize) : null),
           ingredients: ingredientText,
           cultures: nestedField(nestedProduct.cultures, payload.cultures),
-          country: nestedField(row.country_code, nestedProduct.country, payload.country),
+          country: productCountry,
           producedIn: nestedField(nestedProduct.producedIn, nestedProduct.madeIn, nestedProduct.origin, payload.producedIn, payload.madeIn, payload.origin),
           producedInCountries: Array.isArray(nestedProduct.producedInCountries) ? nestedProduct.producedInCountries : (Array.isArray(payload.producedInCountries) ? payload.producedInCountries : []),
-          suggestedProduct: payload.suggestedProduct && typeof payload.suggestedProduct === "object" ? mergedNestedProduct : payload.suggestedProduct,
+          suggestedProduct: hasNestedProduct ? mergedNestedProduct : payload.suggestedProduct,
           photos: rowPhotos,
           evidencePhotoUrls: rowPhotos.map(function (path) { return photoUrlByPath[String(path)] || ""; }).filter(Boolean)
         });
