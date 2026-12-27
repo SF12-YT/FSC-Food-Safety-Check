@@ -16,6 +16,7 @@
 - [E359 / INS 359 — Ammonium adipate](E359-ammonium-adipate.md)
 - [E363 / INS 363 — Succinic acid](E363-succinic-acid.md)
 - [E365–E368 — Fumarate salts](E365-E368-fumarates.md)
+- [E380–E381 — Ammonium citrate and ferric ammonium citrate](E380-E381-ammonium-citrates.md)
 
 - E355–E357 are acidity regulators (E355 is also a flavouring agent). JECFA's historical group ADI is 0–5 mg/kg bw; its 2025 evaluation was exposure-only and called for a modern toxicological re-evaluation. Keep the potential exposure exceedances separate from hazard conclusions.
 
