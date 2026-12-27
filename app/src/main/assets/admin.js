@@ -59,14 +59,64 @@
     }
     return "";
   }
+  // Ingredient values have existed as plain text and, in a few older/partial
+  // records, as arrays or objects. Empty structured values must never mask a
+  // populated value in another part of the submission.
+  function adminIngredientText(value, depth) {
+    if (value === null || value === undefined || depth > 5) return "";
+    if (typeof value === "string" || typeof value === "number") return String(value).trim();
+    if (Array.isArray(value)) {
+      return value.map(function (entry) { return adminIngredientText(entry, (depth || 0) + 1); })
+        .filter(Boolean).join(", ");
+    }
+    if (typeof value !== "object") return "";
+    const keys = [
+      "ingredients", "ingredientList", "ingredient_list", "ingredientsList", "ingredients_list",
+      "ingredientsText", "ingredients_text", "ingredientText", "ingredient_text",
+      "fullIngredientList", "full_ingredient_list", "rawIngredients", "raw_ingredients",
+      "ingredientDetails", "ingredient_details", "text", "rawText", "raw_text", "raw",
+      "value", "display", "content", "ingredient", "ingredientName", "ingredient_name",
+      "name", "items", "entries", "list", "values"
+    ];
+    for (let i = 0; i < keys.length; i++) {
+      if (!Object.prototype.hasOwnProperty.call(value, keys[i])) continue;
+      const text = adminIngredientText(value[keys[i]], (depth || 0) + 1);
+      if (text) return text;
+    }
+    return "";
+  }
+  function adminIngredientValue() {
+    for (let i = 0; i < arguments.length; i++) {
+      const text = adminIngredientText(arguments[i], 0);
+      if (text) return text;
+    }
+    return "";
+  }
+  function adminProductIngredientValue(product) {
+    if (!product || typeof product !== "object" || Array.isArray(product)) {
+      return adminIngredientText(product, 0);
+    }
+    return adminIngredientValue(
+      product.ingredients, product.ingredientList, product.ingredient_list,
+      product.ingredientsList, product.ingredients_list, product.ingredientsText,
+      product.ingredients_text, product.ingredientText, product.ingredient_text,
+      product.fullIngredientList, product.full_ingredient_list,
+      product.rawIngredients, product.raw_ingredients,
+      product.ingredientDetails, product.ingredient_details
+    );
+  }
   function adminProductRecord(record) {
     const source = record && typeof record === "object" ? record : {};
     const original = source.originalProduct && typeof source.originalProduct === "object"
       ? source.originalProduct
-      : {};
+      : (source.original_product && typeof source.original_product === "object" ? source.original_product : {});
     const nested = source.suggestedProduct && typeof source.suggestedProduct === "object"
       ? source.suggestedProduct
-      : (source.product && typeof source.product === "object" ? source.product : {});
+      : (source.suggested_product && typeof source.suggested_product === "object"
+        ? source.suggested_product
+        : (source.product && typeof source.product === "object" ? source.product
+          : (source.productData && typeof source.productData === "object" ? source.productData
+            : (source.product_data && typeof source.product_data === "object" ? source.product_data : {}))));
     const merged = Object.assign({}, original, source, nested);
     // A blank field in a newer suggestion must not hide a populated legacy/original value.
     [
@@ -74,8 +124,13 @@
       "country", "countryCode", "country_code", "producedIn", "madeIn", "origin",
       "countryOfOrigin", "brandLogoUrl", "officialPhoto", "productKey"
     ].forEach(function (key) {
-      merged[key] = adminTextValue(nested[key], source[key], original[key]);
+      if (key !== "ingredients") merged[key] = adminTextValue(nested[key], source[key], original[key]);
     });
+    merged.ingredients = adminIngredientValue(
+      adminProductIngredientValue(nested),
+      adminProductIngredientValue(source),
+      adminProductIngredientValue(original)
+    );
     ["officialPhotos", "producedInCountries"].forEach(function (key) {
       const values = [nested[key], source[key], original[key]];
       const populated = values.find(function (value) {
@@ -390,6 +445,15 @@
         };
         const productName = nestedField(row.product_name, nestedProduct.name, payload.name, payload.target);
         const productSize = nestedField(row.package_size, nestedProduct.sizeLabel, nestedProduct.size, payload.sizeLabel, payload.size);
+        const originalProduct = payload.originalProduct && typeof payload.originalProduct === "object"
+          ? payload.originalProduct
+          : (payload.original_product && typeof payload.original_product === "object" ? payload.original_product : {});
+        const ingredientText = adminIngredientValue(
+          row.ingredients, row.ingredient_list,
+          adminProductIngredientValue(nestedProduct),
+          adminProductIngredientValue(payload),
+          adminProductIngredientValue(originalProduct)
+        );
         const rowPhotos = Array.isArray(row.photo_paths) && row.photo_paths.length
           ? row.photo_paths
           : (Array.isArray(payload.photos) ? payload.photos : []);
@@ -398,7 +462,7 @@
           name: productName,
           barcode: nestedField(row.barcode, nestedProduct.barcode, payload.barcode),
           sizeLabel: productSize,
-          ingredients: nestedField(row.ingredients, nestedProduct.ingredients, payload.ingredients),
+          ingredients: ingredientText,
           country: nestedField(row.country_code, nestedProduct.country, payload.country)
         });
         const record = Object.assign({}, payload, {
@@ -416,7 +480,7 @@
           sizeLabel: productSize,
           packageCount: nestedField(nestedProduct.packageCount, payload.packageCount) ||
             (typeof window.FOSCHParsePackageCount === "function" ? window.FOSCHParsePackageCount(productSize) : null),
-          ingredients: nestedField(row.ingredients, nestedProduct.ingredients, payload.ingredients),
+          ingredients: ingredientText,
           cultures: nestedField(nestedProduct.cultures, payload.cultures),
           country: nestedField(row.country_code, nestedProduct.country, payload.country),
           producedIn: nestedField(nestedProduct.producedIn, nestedProduct.madeIn, nestedProduct.origin, payload.producedIn, payload.madeIn, payload.origin),
@@ -685,7 +749,11 @@
       "<span class=\"admin-status " + (isApproved(record) ? "approved" : "") + "\">" + esc(status) + "</span></div>" +
       brandMediaMarkup + officialPhotosMarkup + imagePreview(record) + rejectionDetails + localSyncMessage + nutritionMarkup(record) +
       (product.cultures ? "<div class=\"admin-submission-meta\"><b>Cultures / microorganisms:</b> " + esc(product.cultures) + "</div>" : "") +
-      "<div class=\"admin-submission-meta\">" + esc(adminTextValue(product.ingredients, record.message, "No ingredient details supplied")) + "</div>" +
+      (adminIngredientValue(product.ingredients, record.ingredients)
+        ? "<div class=\"admin-submission-meta\"><b>Ingredients:</b> <span style=\"white-space:pre-wrap;overflow-wrap:anywhere\">" + esc(adminIngredientValue(product.ingredients, record.ingredients)) + "</span></div>"
+        : (item.kind === "correction" && record.message
+          ? "<div class=\"admin-submission-meta\"><b>Correction details:</b> " + esc(record.message) + "</div>"
+          : "<div class=\"admin-submission-meta\"><b>Ingredients:</b> No ingredient details supplied</div>")) +
       "<div class=\"admin-action-grid\">" + approveButton +
       "<button type=\"button\" class=\"secondary\" onclick=\"FOSCHAdmin.edit('" + type + "',decodeURIComponent('" + id + "'))\">Edit submission</button>" +
       localMediaButtons + brandCall + rejectButton +
@@ -897,8 +965,8 @@
     const item = findItem(editingRef.kind, editingRef.id);
     if (!item) return "<section class=\"panel\"><p>This submission no longer exists.</p><button class=\"secondary\" onclick=\"FOSCHAdmin.backToDashboard()\">Back</button></section>";
     const record = item.record;
-    const structured = item.kind === "product" || !!record.suggestedProduct;
-    const product = structured ? (record.suggestedProduct || record) : record;
+    const structured = item.kind === "product" || !!record.suggestedProduct || !!record.suggested_product || !!record.product;
+    const product = structured ? adminProductRecord(record) : record;
     const fields = structured
       ? "<label for=\"adminEditBrand\">Brand</label><input id=\"adminEditBrand\" class=\"field\" value=\"" + esc(product.brand || "") + "\">" +
         "<label for=\"adminEditName\">Product name</label><input id=\"adminEditName\" class=\"field\" value=\"" + esc(product.name || "") + "\" required>" +
@@ -1134,9 +1202,9 @@
     const reason = String((document.getElementById("adminEditReason") || {}).value || "").trim();
     if (!validReason(reason)) { alert("Please provide a meaningful reason of at least 10 characters."); return; }
     const record = item.record;
-    const structured = item.kind === "product" || !!record.suggestedProduct;
+    const structured = item.kind === "product" || !!record.suggestedProduct || !!record.suggested_product || !!record.product;
     if (structured) {
-      const product = record.suggestedProduct || record;
+      const product = record.suggestedProduct || record.suggested_product || record.product || record;
       product.brand = String((document.getElementById("adminEditBrand") || {}).value || "").trim();
       product.name = String((document.getElementById("adminEditName") || {}).value || "").trim();
       product.barcode = String((document.getElementById("adminEditBarcode") || {}).value || "").trim();
@@ -1173,18 +1241,21 @@
           brand: product.brand, product_name: product.name, barcode: product.barcode,
           package_size: product.sizeLabel, ingredients: product.ingredients
         });
-        if (item.kind === "correction" && payload.suggestedProduct) {
-          payload.suggestedProduct = Object.assign({}, payload.suggestedProduct, {
-            brand: product.brand, name: product.name, barcode: product.barcode,
-            sizeLabel: product.sizeLabel, packageCount: product.packageCount, ingredients: product.ingredients, cultures: product.cultures, producedIn: product.producedIn,
-            producedInCountries: product.producedInCountries, producedInPercentage: product.producedInPercentage, nutritionInfo: product.nutritionInfo
-          });
+        const productChanges = {
+          brand: product.brand, name: product.name, barcode: product.barcode,
+          sizeLabel: product.sizeLabel, packageCount: product.packageCount, ingredients: product.ingredients,
+          cultures: product.cultures, producedIn: product.producedIn,
+          producedInCountries: product.producedInCountries, producedInPercentage: product.producedInPercentage,
+          nutritionInfo: product.nutritionInfo
+        };
+        if (item.kind === "correction" && payload.suggestedProduct && typeof payload.suggestedProduct === "object") {
+          payload.suggestedProduct = Object.assign({}, payload.suggestedProduct, productChanges);
+        } else if (item.kind === "correction" && payload.suggested_product && typeof payload.suggested_product === "object") {
+          payload.suggested_product = Object.assign({}, payload.suggested_product, productChanges);
+        } else if (item.kind === "correction" && payload.product && typeof payload.product === "object") {
+          payload.product = Object.assign({}, payload.product, productChanges);
         } else {
-          Object.assign(payload, {
-            brand: product.brand, name: product.name, barcode: product.barcode,
-            sizeLabel: product.sizeLabel, packageCount: product.packageCount, ingredients: product.ingredients, cultures: product.cultures, producedIn: product.producedIn,
-            producedInCountries: product.producedInCountries, producedInPercentage: product.producedInPercentage, nutritionInfo: product.nutritionInfo
-          });
+          Object.assign(payload, productChanges);
         }
       } else {
         Object.assign(changes, { target: record.target, message: record.message, source: record.source });
