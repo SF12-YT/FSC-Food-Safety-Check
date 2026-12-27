@@ -24,6 +24,7 @@ Do not treat:
 - [E359 / INS 359 ammonium adipate](acidity-regulators/E359-ammonium-adipate.md)
 - [E363 / INS 363 succinic acid](acidity-regulators/E363-succinic-acid.md)
 - [E365–E368 fumarate salts](acidity-regulators/E365-E368-fumarates.md)
+- [E380–E381 ammonium citrates](acidity-regulators/E380-E381-ammonium-citrates.md)
 - [Colours research framework and status](colours/README.md)
 
 ## Agreed workflow
