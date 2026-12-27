@@ -47,7 +47,26 @@
     if(zone){dateOptions.timeZone=zone;timeOptions.timeZone=zone}
     return new Intl.DateTimeFormat("en-GB",dateOptions).format(date)+" · "+new Intl.DateTimeFormat("en-GB",timeOptions).format(date);
   }
-  function nutritionProduct(record){return record&&record.suggestedProduct&&typeof record.suggestedProduct==="object"?record.suggestedProduct:(record||{});}
+  function adminTextValue() {
+    for (let i = 0; i < arguments.length; i++) {
+      const value = arguments[i];
+      if (value === null || value === undefined) continue;
+      if (typeof value === "string") {
+        if (!value.trim()) continue;
+        return value.trim();
+      }
+      return value;
+    }
+    return "";
+  }
+  function adminProductRecord(record) {
+    const source = record && typeof record === "object" ? record : {};
+    const nested = source.suggestedProduct && typeof source.suggestedProduct === "object"
+      ? source.suggestedProduct
+      : (source.product && typeof source.product === "object" ? source.product : {});
+    return Object.assign({}, source, nested);
+  }
+  function nutritionProduct(record){return adminProductRecord(record);}
   function normaliseAdminMicrogramUnitText(value){
     return String(value==null?"":value).replace(/(^|[^A-Za-z])(?:mcg|ug|micrograms?|microgrammes?)\b/gi,"$1µg").replace(/[μµ]\s*g\b/gi,"µg");
   }
@@ -258,6 +277,7 @@
   let remoteRefreshPromise = null;
   let lastAdminForegroundRefreshAt = 0;
   let lastRemoteSnapshotSignature = "";
+  let lastEvidencePhotoSignedAt = 0;
   let adminPollTimer = null;
   function startAdminPolling() {
     if (adminPollTimer) clearInterval(adminPollTimer);
@@ -279,9 +299,10 @@
     if (!window.FOSCHCloud || !window.FOSCHCloud.isAdmin()) return false;
     if (remoteRefreshPromise) return remoteRefreshPromise;
     const operation = (async function () {
+      const evidencePhotoRefreshDue = Date.now() - lastEvidencePhotoSignedAt > 50 * 60 * 1000;
       if (lastRemoteSnapshotSignature && typeof window.FOSCHCloud.getAdminRevision === "function") {
         const revision = await window.FOSCHCloud.getAdminRevision();
-        if (revision === lastRemoteSnapshotSignature) return false;
+        if (revision === lastRemoteSnapshotSignature && !evidencePhotoRefreshDue) return false;
       }
       const response = await Promise.all([
         window.FOSCHCloud.listSubmissions(),
@@ -291,20 +312,60 @@
         (response[0] || []).map(function (row) { return [row.id, row.updated_at, row.status, row.rejection_reason, row.admin_note]; }),
         (response[1] || []).map(function (entry) { return [entry.id, entry.created_at]; })
       ]);
-      if (snapshotSignature === lastRemoteSnapshotSignature) return false;
+      const evidencePhotoRefreshDue = Date.now() - lastEvidencePhotoSignedAt > 50 * 60 * 1000;
+      if (snapshotSignature === lastRemoteSnapshotSignature && !evidencePhotoRefreshDue) return false;
       await publishLegacyAdminMedia(response[0] || []);
       // Build the replacement snapshot before changing visible state. A failed request
       // therefore leaves the last successful admin list intact.
+      const photoPaths = [];
+      (response[0] || []).forEach(function (row) {
+        (Array.isArray(row.photo_paths) ? row.photo_paths : []).forEach(function (path) {
+          if (typeof path === "string" && photoPaths.indexOf(path) < 0) photoPaths.push(path);
+        });
+      });
+      const photoUrlByPath = Object.create(null);
+      try {
+        if (photoPaths.length && typeof window.FOSCHCloud.getSubmissionPhotoUrls === "function") {
+          const signedPhotos = await window.FOSCHCloud.getSubmissionPhotoUrls(photoPaths);
+          (Array.isArray(signedPhotos) ? signedPhotos : []).forEach(function (entry) {
+            if (entry && entry.path && entry.url) photoUrlByPath[String(entry.path)] = String(entry.url);
+          });
+        }
+      } catch (photoError) {
+        console.warn("FOSCH admin could not load private submission evidence photos:", photoError);
+      }
+      lastEvidencePhotoSignedAt = Date.now();
       const remoteProducts = [];
       const remoteCorrections = [];
       (response[0] || []).forEach(function (row) {
         const payload = row.payload && typeof row.payload === "object" ? row.payload : {};
-        const nestedProduct = payload.suggestedProduct && typeof payload.suggestedProduct === "object" ? payload.suggestedProduct : {};
-        const nestedField = (rowValue, nestedValue, payloadValue) => rowValue !== null && rowValue !== undefined ? rowValue : (nestedValue !== null && nestedValue !== undefined ? nestedValue : (payloadValue !== null && payloadValue !== undefined ? payloadValue : ""));
+        const nestedProduct = payload.suggestedProduct && typeof payload.suggestedProduct === "object"
+          ? payload.suggestedProduct
+          : (payload.product && typeof payload.product === "object" ? payload.product : {});
+        const nestedField = function () {
+          for (let i = 0; i < arguments.length; i++) {
+            const value = arguments[i];
+            if (value === null || value === undefined) continue;
+            if (typeof value === "string") {
+              if (!value.trim()) continue;
+              return value.trim();
+            }
+            return value;
+          }
+          return "";
+        };
+        const productName = nestedField(row.product_name, nestedProduct.name, payload.name, payload.target);
+        const productSize = nestedField(row.package_size, nestedProduct.sizeLabel, nestedProduct.size, payload.sizeLabel, payload.size);
+        const rowPhotos = Array.isArray(row.photo_paths) && row.photo_paths.length
+          ? row.photo_paths
+          : (Array.isArray(payload.photos) ? payload.photos : []);
         const mergedNestedProduct = Object.assign({}, nestedProduct, {
-          brand: nestedField(row.brand, nestedProduct.brand, payload.brand), name: nestedField(row.product_name, nestedProduct.name, payload.name),
-          barcode: nestedField(row.barcode, nestedProduct.barcode, payload.barcode), sizeLabel: nestedField(row.package_size, nestedProduct.sizeLabel || nestedProduct.size, payload.sizeLabel),
-          ingredients: nestedField(row.ingredients, nestedProduct.ingredients, payload.ingredients), country: nestedField(row.country_code, nestedProduct.country, payload.country)
+          brand: nestedField(row.brand, nestedProduct.brand, payload.brand),
+          name: productName,
+          barcode: nestedField(row.barcode, nestedProduct.barcode, payload.barcode),
+          sizeLabel: productSize,
+          ingredients: nestedField(row.ingredients, nestedProduct.ingredients, payload.ingredients),
+          country: nestedField(row.country_code, nestedProduct.country, payload.country)
         });
         const record = Object.assign({}, payload, {
           id: "cloud-" + String(row.id),
@@ -317,15 +378,18 @@
           adminNote: row.admin_note || "",
           barcode: nestedField(row.barcode, nestedProduct.barcode, payload.barcode),
           brand: nestedField(row.brand, nestedProduct.brand, payload.brand),
-          name: nestedField(row.product_name, nestedProduct.name, payload.name || payload.target),
-          sizeLabel: nestedField(row.package_size, nestedProduct.sizeLabel || nestedProduct.size, payload.sizeLabel),
-          packageCount: nestedProduct.packageCount != null ? nestedProduct.packageCount : (typeof window.FOSCHParsePackageCount === "function" ? window.FOSCHParsePackageCount(nestedField(row.package_size, nestedProduct.sizeLabel || nestedProduct.size, payload.sizeLabel)) : null),
+          name: productName,
+          sizeLabel: productSize,
+          packageCount: nestedField(nestedProduct.packageCount, payload.packageCount) ||
+            (typeof window.FOSCHParsePackageCount === "function" ? window.FOSCHParsePackageCount(productSize) : null),
           ingredients: nestedField(row.ingredients, nestedProduct.ingredients, payload.ingredients),
-          cultures: nestedField(null, nestedProduct.cultures, payload.cultures),
+          cultures: nestedField(nestedProduct.cultures, payload.cultures),
           country: nestedField(row.country_code, nestedProduct.country, payload.country),
+          producedIn: nestedField(nestedProduct.producedIn, nestedProduct.madeIn, nestedProduct.origin, payload.producedIn, payload.madeIn, payload.origin),
           producedInCountries: Array.isArray(nestedProduct.producedInCountries) ? nestedProduct.producedInCountries : (Array.isArray(payload.producedInCountries) ? payload.producedInCountries : []),
           suggestedProduct: payload.suggestedProduct && typeof payload.suggestedProduct === "object" ? mergedNestedProduct : payload.suggestedProduct,
-          photos: Array.isArray(row.photo_paths) ? row.photo_paths : []
+          photos: rowPhotos,
+          evidencePhotoUrls: rowPhotos.map(function (path) { return photoUrlByPath[String(path)] || ""; }).filter(Boolean)
         });
         if (row.submission_type === "product") remoteProducts.push(record);
         else remoteCorrections.push(record);
@@ -411,12 +475,19 @@
     return index < 0 ? null : { kind: kind, id: String(records[index].id || requested), record: records[index], index: index, records: records };
   }
   function itemLabel(item) {
-    if (item.kind === "correction") return correctionDraftProductName(item.record) || "Product correction";
-    return String(item.record.name || "Unnamed product");
+    const record = item && item.record || {};
+    const product = adminProductRecord(record);
+    if (item.kind === "correction") {
+      return String(adminTextValue(record.name, product.name, record.product_name,
+        record.originalProduct && record.originalProduct.name,
+        correctionDraftProductName(record), "Product correction"));
+    }
+    return String(adminTextValue(record.name, product.name, record.product_name, "Unnamed product"));
   }
   function itemBrand(item) {
-    const p = item.record.suggestedProduct || item.record;
-    return String(p.brand || item.record.brand || "").trim();
+    const record = item && item.record || {};
+    const product = adminProductRecord(record);
+    return String(adminTextValue(product.brand, record.brand)).trim();
   }
   function isApproved(record) {
     return String(record.status || "").toLowerCase().indexOf("approved") >= 0;
@@ -468,8 +539,9 @@
   function isPublicProductMediaUrl(value){return typeof value==="string"&&/^https:\/\/mqgvagftvuybietazbdc\.supabase\.co\/storage\/v1\/object\/public\/fosch-public-product-media\//.test(value)}
   function recordPhotos(record){
     if(!record)return[];
-    const stored=Array.isArray(record.officialPhotos)?record.officialPhotos:[];
-    const latest=String(record.officialPhoto||"");
+    const product=adminProductRecord(record);
+    const stored=Array.isArray(product.officialPhotos)?product.officialPhotos:[];
+    const latest=String(product.officialPhoto||"");
     const ordered=latest?[latest].concat(stored.filter(v=>v!==latest)):stored;
     const seen=[];
     ordered.forEach(function(value){if(typeof value==="string"&&(value.startsWith("data:image/")||isPublicProductMediaUrl(value))&&seen.indexOf(value)<0&&seen.length<5)seen.push(value)});
@@ -499,7 +571,7 @@
   function renderAdminOfficialProductPhotos(item) {
     if (!item || !item.record) return "";
     const record=item.record;
-    const product=item.kind==="correction"&&record.suggestedProduct?record.suggestedProduct:record;
+    const product=adminProductRecord(record);
     const photos=recordPhotos(product);
     if (!photos.length) return "";
     const id=urlArg(item.id),kind=item.kind;
@@ -510,15 +582,42 @@
       }).join("")+"</div></section>";
   }
   function imagePreview(record) {
-    const official = recordPhotos(record);
     const evidence = Array.isArray(record.photos) ? record.photos : [];
-    const photo = official[0] || evidence.find(function (v) { return typeof v === "string" && v.startsWith("data:image/"); }) || record.photo || "";
-    return String(photo).startsWith("data:image/") ? "<img class=\"admin-submission-image\" src=\"" + esc(photo) + "\" alt=\"Submission photo\">" : "";
+    const localPhotos = evidence.filter(function (value) {
+      return typeof value === "string" && value.startsWith("data:image/");
+    });
+    if (typeof record.photo === "string" && record.photo.startsWith("data:image/")) localPhotos.push(record.photo);
+    const signedPhotos = Array.isArray(record.evidencePhotoUrls) ? record.evidencePhotoUrls.filter(function (value) {
+      return typeof value === "string" &&
+        value.indexOf("https://mqgvagftvuybietazbdc.supabase.co/storage/v1/object/sign/fosch-submission-photos/") === 0;
+    }) : [];
+    const photos = [];
+    signedPhotos.concat(localPhotos).forEach(function (value) {
+      if (photos.indexOf(value) < 0 && photos.length < 5) photos.push(value);
+    });
+    if (!photos.length) return "";
+    return "<section class=\"admin-evidence-gallery\"><b>Submitted label / evidence photos</b><div class=\"admin-evidence-gallery-list\">" +
+      photos.map(function (photo, index) {
+        return "<img class=\"admin-submission-image\" loading=\"lazy\" decoding=\"async\" src=\"" +
+          esc(photo) + "\" alt=\"Submitted evidence photo " + (index + 1) + "\">";
+      }).join("") + "</div></section>";
   }
   function submissionCard(item) {
     const record = item.record;
+    const product = adminProductRecord(record);
     const title = itemLabel(item);
     const brand = itemBrand(item);
+    const barcode = adminTextValue(product.barcode, record.barcode, record.product_barcode);
+    const packageSize = adminTextValue(product.sizeLabel, product.size, record.sizeLabel, record.package_size);
+    const marketCountry = adminTextValue(product.country, record.country, record.country_code);
+    const origin = adminTextValue(product.producedIn, product.madeIn, product.origin,
+      record.producedIn, record.madeIn, record.origin,
+      Array.isArray(product.producedInCountries) ? product.producedInCountries.join(", ") : "");
+    const productMetaMarkup =
+      (packageSize ? "<span class=\"admin-submission-meta\"><b>Package size:</b> " + esc(packageSize) + "</span>" : "") +
+      (marketCountry ? "<span class=\"admin-submission-meta\"><b>Market:</b> " + esc(allCountryLabel(marketCountry)) + "</span>" : "") +
+      (origin ? "<span class=\"admin-submission-meta\"><b>Origin:</b> " + esc(origin) + "</span>" : "");
+    const brandMediaMarkup = renderProductMedia(product);
     const rejected = isRejected(record);
     const status = !record._foschRemote
       ? "Local draft · not shared"
@@ -544,10 +643,10 @@
       "<div class=\"admin-submission-top\"><button type=\"button\" class=\"admin-submission-open\" onclick=\"FOSCHAdmin.edit('" + type + "',decodeURIComponent('" + id + "'))\" aria-label=\"Open submission: " + esc(title) + "\"><span class=\"admin-submission-title\">" + esc(title) + "</span>" +
       (brand ? "<span class=\"admin-submission-meta\">" + esc(brand) + "</span>" : "") +
       "<span class=\"admin-submission-meta\">" + esc(type === "product" ? "Product contribution" : "Correction report") + " · " +
-      esc(record.barcode || (record.suggestedProduct && record.suggestedProduct.barcode) || "No barcode") + "</span>" +
+      esc(barcode || "No barcode") + "</span>" + productMetaMarkup +
       "<span class=\"admin-submission-meta\">" + esc(record.date ? formatAdminDateTime(record.date) : "Date not recorded") + "</span></button>" +
       "<span class=\"admin-status " + (isApproved(record) ? "approved" : "") + "\">" + esc(status) + "</span></div>" +
-      officialPhotosMarkup + imagePreview(record) + rejectionDetails + localSyncMessage + nutritionMarkup(record) +
+      brandMediaMarkup + officialPhotosMarkup + imagePreview(record) + rejectionDetails + localSyncMessage + nutritionMarkup(record) +
       ((record.cultures || (record.suggestedProduct && record.suggestedProduct.cultures)) ? "<div class=\"admin-submission-meta\"><b>Cultures / microorganisms:</b> " + esc(record.cultures || record.suggestedProduct.cultures) + "</div>" : "") +
       "<div class=\"admin-submission-meta\">" + esc(record.ingredients || (record.suggestedProduct && record.suggestedProduct.ingredients) || record.message || "No ingredient details supplied") + "</div>" +
       "<div class=\"admin-action-grid\">" + approveButton +
