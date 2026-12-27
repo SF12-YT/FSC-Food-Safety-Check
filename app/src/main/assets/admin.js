@@ -448,10 +448,13 @@
         const originalProduct = payload.originalProduct && typeof payload.originalProduct === "object"
           ? payload.originalProduct
           : (payload.original_product && typeof payload.original_product === "object" ? payload.original_product : {});
+        // The submitter's latest edited product payload is authoritative.
+        // The table column is denormalised and may be stale on older records.
+        // Keep it as a fallback, never ahead of the current payload.
         const ingredientText = adminIngredientValue(
-          row.ingredients, row.ingredient_list,
           adminProductIngredientValue(nestedProduct),
           adminProductIngredientValue(payload),
+          row.ingredients, row.ingredient_list,
           adminProductIngredientValue(originalProduct)
         );
         const rowPhotos = Array.isArray(row.photo_paths) && row.photo_paths.length
