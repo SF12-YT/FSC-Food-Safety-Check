@@ -406,14 +406,47 @@
       ["photo","cloudStatusToken","cloudPhotoPaths","cloudSyncError","cloudSyncStatus","cloudEditError","cloudEditSyncStatus","cloudEditQueuedAt"].forEach(function (key) { delete payload[key]; });
       payload.photos = photoPaths;
       payload.photoPaths = photoPaths;
-      const product = payload.suggestedProduct || payload;
+      const nestedProduct = payload.suggestedProduct && typeof payload.suggestedProduct === "object"
+        ? payload.suggestedProduct
+        : (payload.suggested_product && typeof payload.suggested_product === "object"
+          ? payload.suggested_product
+          : (payload.product && typeof payload.product === "object" ? payload.product : null));
+      const product = nestedProduct || payload;
+      function readIngredientText(value, depth) {
+        if (value === null || value === undefined || depth > 5) return "";
+        if (typeof value === "string" || typeof value === "number") return String(value).trim();
+        if (Array.isArray(value)) return value.map(function (part) {
+          return readIngredientText(part, (depth || 0) + 1);
+        }).filter(Boolean).join(", ");
+        if (typeof value !== "object") return "";
+        const keys = ["ingredients", "ingredientList", "ingredient_list", "ingredientsText",
+          "ingredients_text", "ingredientText", "ingredient_text", "fullIngredientList",
+          "full_ingredient_list", "rawIngredients", "raw_ingredients", "text", "rawText",
+          "raw_text", "raw", "value", "display", "content", "ingredient", "name", "items", "entries", "list"];
+        for (let i = 0; i < keys.length; i++) {
+          if (!Object.prototype.hasOwnProperty.call(value, keys[i])) continue;
+          const text = readIngredientText(value[keys[i]], (depth || 0) + 1);
+          if (text) return text;
+        }
+        return "";
+      }
+      const ingredients = readIngredientText(
+        product.ingredients !== undefined ? product.ingredients : product.ingredientList, 0
+      ) || readIngredientText(payload.ingredients, 0) ||
+        readIngredientText(record.ingredients, 0);
+      // Keep the current edited wording in both the JSON product and the
+      // denormalised Supabase column. A stale top-level/original copy must
+      // not overwrite the submitter's latest edit.
+      payload.ingredients = ingredients;
+      if (nestedProduct) nestedProduct.ingredients = ingredients;
+      record.ingredients = ingredients;
       const changes = {
         brand: product.brand || record.brand || null,
         product_name: product.name || record.name || record.target || null,
         barcode: product.barcode || record.barcode || null,
         package_size: product.sizeLabel || product.size || record.sizeLabel || null,
         country_code: String(product.country || record.country || "").toUpperCase().slice(0, 2) || null,
-        ingredients: product.ingredients !== undefined && product.ingredients !== null ? String(product.ingredients) : (record.ingredients !== undefined && record.ingredients !== null ? String(record.ingredients) : null),
+        ingredients: ingredients,
         target: record.target || null, message: record.message || null, source: record.source || null,
         payload: payload, photo_paths: photoPaths
       };
@@ -489,6 +522,36 @@
   async function listSubmissions() {
     const rows = await api("GET", "/rest/v1/product_submissions?select=*&order=submitted_at.desc&limit=500");
     return Array.isArray(rows) ? rows : [];
+  }
+
+  async function getSubmissionPhotoUrls(paths) {
+    if (!isAdmin()) throw new Error("Administrator sign-in is required to view submitted evidence photos.");
+    const unique = [];
+    (Array.isArray(paths) ? paths : []).forEach(function (value) {
+      const path = String(value || "");
+      const valid = /^submissions\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[1-5]-[0-9a-f]{16}\.(?:jpeg|png|webp)$/i.test(path);
+      if (valid && unique.indexOf(path) < 0 && unique.length < 2500) unique.push(path);
+    });
+    if (!unique.length) return [];
+    const signed = [];
+    // Storage accepts multiple paths in one request. Chunk large admin queues so
+    // a busy review session cannot exceed a single request's body limits.
+    for (let offset = 0; offset < unique.length; offset += 100) {
+      const batch = unique.slice(offset, offset + 100);
+      const rows = await api("POST", "/storage/v1/object/sign/" + BUCKET, JSON.stringify({
+        expiresIn: 3600,
+        paths: batch
+      }));
+      if (!Array.isArray(rows)) continue;
+      rows.forEach(function (row) {
+        if (!row || row.error || !row.path) return;
+        let url = String(row.signedURL || row.signedUrl || "");
+        if (url.charAt(0) === "/") url = SUPABASE_URL + "/storage/v1" + url;
+        if (url.indexOf(SUPABASE_URL + "/storage/v1/object/sign/" + BUCKET + "/") !== 0) return;
+        signed.push({ path: String(row.path), url: url });
+      });
+    }
+    return signed;
   }
 
   async function syncSubmissionStatuses() {
@@ -728,6 +791,7 @@
     syncPending: syncPending,
     syncSubmissionStatuses: syncSubmissionStatuses,
     listSubmissions: listSubmissions,
+    getSubmissionPhotoUrls: getSubmissionPhotoUrls,
     listAuditLog: listAuditLog,
     getAdminRevision: getAdminRevision,
     adminUpdateSubmission: adminUpdateSubmission,
