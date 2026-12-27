@@ -61,10 +61,14 @@
   }
   function adminProductRecord(record) {
     const source = record && typeof record === "object" ? record : {};
+    const original = source.originalProduct && typeof source.originalProduct === "object"
+      ? source.originalProduct
+      : {};
     const nested = source.suggestedProduct && typeof source.suggestedProduct === "object"
       ? source.suggestedProduct
       : (source.product && typeof source.product === "object" ? source.product : {});
-    return Object.assign({}, source, nested);
+    // Keep the original product as a fallback, while newer submission fields win.
+    return Object.assign({}, original, source, nested);
   }
   function nutritionProduct(record){return adminProductRecord(record);}
   function normaliseAdminMicrogramUnitText(value){
@@ -487,11 +491,10 @@
     const record = item && item.record || {};
     const product = adminProductRecord(record);
     if (item.kind === "correction") {
-      return String(adminTextValue(record.name, product.name, record.product_name,
-        record.originalProduct && record.originalProduct.name,
+      return String(adminTextValue(product.name, record.product_name, record.name,
         correctionDraftProductName(record), "Product correction"));
     }
-    return String(adminTextValue(record.name, product.name, record.product_name, "Unnamed product"));
+    return String(adminTextValue(product.name, record.product_name, record.name, "Unnamed product"));
   }
   function itemBrand(item) {
     const record = item && item.record || {};
@@ -656,8 +659,8 @@
       "<span class=\"admin-submission-meta\">" + esc(record.date ? formatAdminDateTime(record.date) : "Date not recorded") + "</span></button>" +
       "<span class=\"admin-status " + (isApproved(record) ? "approved" : "") + "\">" + esc(status) + "</span></div>" +
       brandMediaMarkup + officialPhotosMarkup + imagePreview(record) + rejectionDetails + localSyncMessage + nutritionMarkup(record) +
-      ((record.cultures || (record.suggestedProduct && record.suggestedProduct.cultures)) ? "<div class=\"admin-submission-meta\"><b>Cultures / microorganisms:</b> " + esc(record.cultures || record.suggestedProduct.cultures) + "</div>" : "") +
-      "<div class=\"admin-submission-meta\">" + esc(record.ingredients || (record.suggestedProduct && record.suggestedProduct.ingredients) || record.message || "No ingredient details supplied") + "</div>" +
+      (product.cultures ? "<div class=\"admin-submission-meta\"><b>Cultures / microorganisms:</b> " + esc(product.cultures) + "</div>" : "") +
+      "<div class=\"admin-submission-meta\">" + esc(adminTextValue(product.ingredients, record.message, "No ingredient details supplied")) + "</div>" +
       "<div class=\"admin-action-grid\">" + approveButton +
       "<button type=\"button\" class=\"secondary\" onclick=\"FOSCHAdmin.edit('" + type + "',decodeURIComponent('" + id + "'))\">Edit submission</button>" +
       localMediaButtons + brandCall + rejectButton +
