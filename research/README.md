@@ -21,6 +21,7 @@ Do not treat:
 - [Acidity regulators research notes](acidity-regulators/README.md)
 - [Phosphates research notes](phosphates/README.md)
 - [E355–E357 adipic acid and adipates](acidity-regulators/E355-E357.md)
+- [E359 / INS 359 ammonium adipate](acidity-regulators/E359-ammonium-adipate.md)
 - [Colours research framework and status](colours/README.md)
 
 ## Agreed workflow
