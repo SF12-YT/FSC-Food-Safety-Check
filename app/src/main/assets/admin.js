@@ -312,14 +312,17 @@
         (response[0] || []).map(function (row) { return [row.id, row.updated_at, row.status, row.rejection_reason, row.admin_note]; }),
         (response[1] || []).map(function (entry) { return [entry.id, entry.created_at]; })
       ]);
-      const evidencePhotoRefreshDue = Date.now() - lastEvidencePhotoSignedAt > 50 * 60 * 1000;
       if (snapshotSignature === lastRemoteSnapshotSignature && !evidencePhotoRefreshDue) return false;
       await publishLegacyAdminMedia(response[0] || []);
       // Build the replacement snapshot before changing visible state. A failed request
       // therefore leaves the last successful admin list intact.
       const photoPaths = [];
       (response[0] || []).forEach(function (row) {
-        (Array.isArray(row.photo_paths) ? row.photo_paths : []).forEach(function (path) {
+        const payload = row.payload && typeof row.payload === "object" ? row.payload : {};
+        const paths = Array.isArray(row.photo_paths) && row.photo_paths.length
+          ? row.photo_paths
+          : (Array.isArray(payload.photos) ? payload.photos : []);
+        paths.forEach(function (path) {
           if (typeof path === "string" && photoPaths.indexOf(path) < 0) photoPaths.push(path);
         });
       });
