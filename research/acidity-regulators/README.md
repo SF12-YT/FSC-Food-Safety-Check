@@ -12,6 +12,9 @@
 - [E334–E337 — Tartaric acid and tartrate salts](E334-E337.md)
 - [E350–E352 — Sodium, potassium and calcium malates](E350-E352.md)
 - [E353–E354 — Metatartaric acid and calcium tartrate](E353-E354.md)
+- [E355–E357 — Adipic acid, sodium adipate and potassium adipate](E355-E357.md)
+
+- E355–E357 are acidity regulators (E355 is also a flavouring agent). JECFA's historical group ADI is 0–5 mg/kg bw; its 2025 evaluation was exposure-only and called for a modern toxicological re-evaluation. Keep the potential exposure exceedances separate from hazard conclusions.
 
 ## Classification notes
 
