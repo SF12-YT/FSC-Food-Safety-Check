@@ -3,7 +3,7 @@ name: Build FOSCH Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [ "main", "feature/contribution-overhaul-nov-2026", "feature/contribution-expansion-v0-10-91", "fix/sqlite-submission-storage-v0-10-96", "fix/admin-product-display-v0-10-97" ]
+    branches: [ "main", "feature/contribution-overhaul-nov-2026", "feature/contribution-expansion-v0-10-91", "fix/sqlite-submission-storage-v0-10-96", "fix/admin-product-display-v0-10-97", "fix/admin-product-display-v0-10-98" ]
   pull_request:
     branches: [ "fix/sqlite-submission-storage-v0-10-96" ]
 
