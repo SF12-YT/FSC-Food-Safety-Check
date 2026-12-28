@@ -12,11 +12,17 @@
 - [INS 402 / E402 — Potassium alginate](INS402-potassium-alginate.md)
 - [INS 403 / E403 — Ammonium alginate](INS403-ammonium-alginate.md)
 - [INS 404 / E404 — Calcium alginate](INS404-calcium-alginate.md)
+- [INS 405 / E405 — Propylene glycol alginate](INS405-propylene-glycol-alginate.md)
 
 ## Classification notes
 
 - Codex assigns INS 399 calcium lactobionate to the stabilizer functional class. The US FDA inventory describes its technical effect as a firming agent; the US regulation authorises only a specific dry-pudding-mix use.
 - INS/E400 alginic acid is a brown-seaweed polysaccharide. JECFA and EFSA evaluated alginic acid together with the sodium, potassium, ammonium and calcium salts (E400–E404); the group ADI is “not specified”. This does not include E405 propylene glycol alginate, which has a separate JECFA ADI history.
+- INS/E405 propylene glycol alginate (CAS 9005-37-2) is a chemically modified ester and has its own JECFA evaluation; do not include it in the E400–E404 group ADI “not specified”.
+- JECFA's 1993 ADI is 0–70 mg/kg bw/day expressed as E405. EFSA's 2018 re-evaluation confirmed 25 mg/kg bw/day expressed as propane-1,2-diol, corresponding to 55 mg/kg bw/day E405 under the EU specification's 45% maximum free-plus-bound propane-1,2-diol content. Keep these authority-specific bases distinct.
+- EFSA found no safety concern at authorised E405 use levels, but reported use data covered only one of 21 authorised categories, preventing a refined exposure scenario. It recommended further use-level data and consideration of additional impurity limits (propylene oxide, mono-/diethylene glycol and propylene carbonate, among others).
+- Australia/New Zealand Schedule 15 lists E405 at GMP in category 14.2.1 (beer and related products); Schedule 16 also lists E405 among additives permitted at GMP. Store these as separate provisions.
+- US 21 CFR §172.858 lists category-specific limits from 0.3% in other foods to 1.7% in seasonings/flavours, with individual levels for frozen desserts/ices, bakery goods, cheese, fats/oils, gelatins/puddings, sauces, jams/jellies and condiments. EU E405 has Annex II category-specific MPLs and an Annex III carrier permission at quantum satis; Codex GSFA has its own category-specific provisions.
 - INS/E401 sodium alginate (CAS 9005-38-3) is the sodium salt of alginic acid and is covered by the E400–E404 JECFA/EFSA group assessment, not a separate sodium-specific ADI. JECFA's 1992 group ADI is “not specified”; its 1997 sodium-alginate specification has substance-specific purity and microbiological criteria.
 - INS/E402 potassium alginate (CAS 9005-36-1) is covered by the same E400–E404 group ADI “not specified”, not a standalone potassium-specific ADI. JECFA's 1997 potassium-alginate specification is distinct from the sodium-alginate specification.
 - INS/E403 ammonium alginate (CAS 9005-34-9) is covered by the E400–E404 group ADI “not specified”; no standalone ammonium-specific ADI was identified. EFSA's genotoxicity conclusion relies on read-across because direct E403 genotoxicity studies were not available.
