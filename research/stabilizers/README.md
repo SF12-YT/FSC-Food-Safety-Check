@@ -13,12 +13,17 @@
 - [INS 403 / E403 — Ammonium alginate](INS403-ammonium-alginate.md)
 - [INS 404 / E404 — Calcium alginate](INS404-calcium-alginate.md)
 - [INS 405 / E405 — Propylene glycol alginate](INS405-propylene-glycol-alginate.md)
+- [INS 406 / E406 — Agar](INS406-agar.md)
 
 ## Classification notes
 
 - Codex assigns INS 399 calcium lactobionate to the stabilizer functional class. The US FDA inventory describes its technical effect as a firming agent; the US regulation authorises only a specific dry-pudding-mix use.
 - INS/E400 alginic acid is a brown-seaweed polysaccharide. JECFA and EFSA evaluated alginic acid together with the sodium, potassium, ammonium and calcium salts (E400–E404); the group ADI is “not specified”. This does not include E405 propylene glycol alginate, which has a separate JECFA ADI history.
 - INS/E405 propylene glycol alginate (CAS 9005-37-2) is a chemically modified ester and has its own JECFA evaluation; do not include it in the E400–E404 group ADI “not specified”.
+- INS/E406 agar (CAS 9002-18-0) is a red-seaweed galactan hydrocolloid, distinct from carrageenan (E407), processed Eucheuma seaweed (E407a) and brown-seaweed alginates. JECFA's 1973 ADI entry is “not limited”; the SCF (1989) and EFSA (2016) did not consider a numerical ADI necessary.
+- EFSA found no genotoxicity or carcinogenicity concern and no general-population safety concern at refined exposure for reported uses, but its refined exposure estimate covered only 7 of 70 EU-authorised categories; it reported an indicative toddler 95th-percentile estimate of 26 mg/kg bw/day and significant use-data uncertainty.
+- Australia/New Zealand Schedule 16 S16—2 lists agar (406) as permitted at GMP; relevant Schedule 15 category-level generic GMP permissions and conditions still determine where it may be used. Schedule 8's ingredient/code listing alone is not authorisation.
+- EU E406 is Group I quantum satis in eligible categories, but is prohibited in jelly mini-cups; some categories use a combined 10,000 mg/kg limit with specified other hydrocolloids. US 21 CFR §184.1115 sets maxima of 0.8% in baked goods, 2.0% in confections/frostings, 1.2% in soft candy and 0.25% in other food categories. Codex GSFA Table 3 includes agar for GMP use subject to Annex exclusions and commodity-standard restrictions, including packing-media-only uses in some standards.
 - JECFA's 1993 ADI is 0–70 mg/kg bw/day expressed as E405. EFSA's 2018 re-evaluation confirmed 25 mg/kg bw/day expressed as propane-1,2-diol, corresponding to 55 mg/kg bw/day E405 under the EU specification's 45% maximum free-plus-bound propane-1,2-diol content. Keep these authority-specific bases distinct.
 - EFSA found no safety concern at authorised E405 use levels, but reported use data covered only one of 21 authorised categories, preventing a refined exposure scenario. It recommended further use-level data and consideration of additional impurity limits (propylene oxide, mono-/diethylene glycol and propylene carbonate, among others).
 - Australia/New Zealand Schedule 15 lists E405 at GMP in category 14.2.1 (beer and related products); Schedule 16 also lists E405 among additives permitted at GMP. Store these as separate provisions.
