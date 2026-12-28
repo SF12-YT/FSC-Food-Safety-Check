@@ -9,12 +9,17 @@
 - [INS 399 — Calcium lactobionate](INS399-calcium-lactobionate.md)
 - [INS 400 / E400 — Alginic acid](INS400-alginic-acid.md)
 - [INS 401 / E401 — Sodium alginate](INS401-sodium-alginate.md)
+- [INS 402 / E402 — Potassium alginate](INS402-potassium-alginate.md)
 
 ## Classification notes
 
 - Codex assigns INS 399 calcium lactobionate to the stabilizer functional class. The US FDA inventory describes its technical effect as a firming agent; the US regulation authorises only a specific dry-pudding-mix use.
 - INS/E400 alginic acid is a brown-seaweed polysaccharide. JECFA and EFSA evaluated alginic acid together with the sodium, potassium, ammonium and calcium salts (E400–E404); the group ADI is “not specified”. This does not include E405 propylene glycol alginate, which has a separate JECFA ADI history.
 - INS/E401 sodium alginate (CAS 9005-38-3) is the sodium salt of alginic acid and is covered by the E400–E404 JECFA/EFSA group assessment, not a separate sodium-specific ADI. JECFA's 1992 group ADI is “not specified”; its 1997 sodium-alginate specification has substance-specific purity and microbiological criteria.
+- INS/E402 potassium alginate (CAS 9005-36-1) is covered by the same E400–E404 group ADI “not specified”, not a standalone potassium-specific ADI. JECFA's 1997 potassium-alginate specification is distinct from the sodium-alginate specification.
+- A JECFA rat study found a laxative effect with potassium alginate at 5% of the diet; preserve this as a high-dose, potassium-alginate-specific finding.
+- No E402 entry was located in the reviewed Australia/New Zealand Schedule 15 compilation dated 30 April 2026. Do not inherit E401's separate permissions.
+- EU E402 is Group I quantum satis in eligible categories, with category-specific provisions including 500 mg/kg for the relevant infant/young-child FSMP desserts and puddings, specified injected meat preparations, and a jelly mini-cup prohibition. US 21 CFR §184.1610 sets maxima of 0.1% in confections/frostings, 0.7% in gelatins/puddings, 0.25% in processed fruits/fruit juices and 0.01% in other food categories. Codex GSFA Table 3 records INS 402 for GMP use subject to its general conditions and listed commodity-standard limits.
 - Australia/New Zealand Schedule 15 has specific sodium-alginate permissions for phytosterol-enriched liquid milk (2,000 mg/kg) and a narrowly defined infant special-medical-purpose product (1,000 mg/L), not a general infant-formula permission.
 - US 21 CFR §184.1724 sets food-category-specific maximum use levels (including 1% in most other food categories); EU E401 is within Group I quantum satis for eligible categories but also subject to specific category limits and the jelly mini-cup prohibition.
 - EFSA's 2017 re-evaluation found no safety concern at refined exposure levels for reported E400–E404 food-additive uses, but could not adequately assess certain foods for special medical purposes for infants and young children.
