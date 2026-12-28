@@ -16,6 +16,7 @@
 - [INS 406 / E406 — Agar](INS406-agar.md)
 - [E407 / INS 407 — Carrageenan](E407-carrageenan.md)
 - [E407a / INS 407a — Processed Eucheuma seaweed (PES)](E407a-processed-eucheuma-seaweed.md)
+- [Historical E408 — Furcellaran (identity and numbering clarification)](E408-furcellaran-status.md)
 
 ## Classification notes
 
@@ -25,6 +26,9 @@
 - INS/E406 agar (CAS 9002-18-0) is a red-seaweed galactan hydrocolloid, distinct from carrageenan (E407), processed Eucheuma seaweed (E407a) and brown-seaweed alginates. JECFA's 1973 ADI entry is “not limited”; the SCF (1989) and EFSA (2016) did not consider a numerical ADI necessary.
 - E407 carrageenan (CAS 9000-07-1) is distinct from E407a processed Eucheuma seaweed and from chemically degraded carrageenan/poligeenan. JECFA's current ADI is “not specified”; its 2014 infant-formula addendum is specific to E407 and concluded no concern up to 1,000 mg/L under the specified formula/medical-supervision context.
 - E407a / INS 407a processed Eucheuma seaweed (PES) is semi-refined and distinct from E407: it is made from *E. cottonii* or *E. spinosum*, retains up to 15% insoluble algal cellulose, and is not solubilised/precipitated during manufacture. EFSA reports no CAS/EINECS number assigned in the specification record.
+- Historical European E408 referred to furcellaran/furcelleran, but it must not be confused with current Codex INS 408, which is Baker's yeast glycan. JECFA lists furcellaran/Danish agar as a synonym under carrageenan INS 407; the current EU E407 specification also includes Furcellaran and *Furcellaria* sources.
+- The 1973 JECFA monograph says furcellaran itself had not been tested as such; the historical 0–75 mg/kg bw ADI was expressed as carrageenan or furcellaran or their sum. Later JECFA records show “not specified” under the carrageenan entry. Do not create a separate modern E408 ADI or toxicology profile.
+- Australia/New Zealand Schedule 18 lists furcellaran as a generally permitted processing aid; no matching furcellaran/E408 entry was located in the reviewed Schedule 15 compilation. US 21 CFR §§172.655 and 172.660 separately permit furcelleran and its salts under defined use conditions. Keep these regulatory routes separate.
 - JECFA's latest evaluation listed for INS 407a is 2007; its ADI is “not specified” as a group ADI with E407, with an explicit view that use of either in infant formula was inadvisable based on then-available information. The later JECFA 2014 infant-formula addendum is specific to E407 and must not be transferred to E407a.
 - EFSA's 2018 joint evaluation covered E407 + E407a and treated the 75 mg/kg bw/day group ADI as temporary. It found the PES toxicology database limited to subchronic toxicity and genotoxicity, with no direct ADME or raw molecular-weight-distribution data for PES; the group assessment relied on structural similarity/read-across.
 - EU E407a has Group I quantum satis status in eligible categories, a jelly mini-cup prohibition, and a specified injected-meat preparation provision. EU purity specifications include a ≤5% fraction below 50 kDa and formaldehyde up to 5 mg/kg as an impurity specification.
