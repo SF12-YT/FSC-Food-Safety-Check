@@ -17,6 +17,7 @@
 - [E407 / INS 407 — Carrageenan](E407-carrageenan.md)
 - [E407a / INS 407a — Processed Eucheuma seaweed (PES)](E407a-processed-eucheuma-seaweed.md)
 - [Historical E408 — Furcellaran (identity and numbering clarification)](E408-furcellaran-status.md)
+- [E410 / INS 410 — Locust bean gum (carob bean gum)](E410-locust-bean-gum.md)
 
 ## Classification notes
 
