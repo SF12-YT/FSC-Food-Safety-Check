@@ -11,6 +11,7 @@
 - [E310–E312 — Propyl gallate, octyl gallate and dodecyl gallate](E310-E312.md)
 - [E313–E316 — Ethyl gallate, guaiac resin and erythorbates](E313-E316.md)
 - [INS 317–318 — Potassium and calcium isoascorbates](INS317-INS318.md)
+- [INS 388 — Thiodipropionic acid](E388-thiodipropionic-acid.md)
 
 - [E322 and INS 323–324 — Lecithins, anoxomer and numbering caveat](E322-INS323-INS324.md)
 
@@ -35,6 +36,11 @@
 - INS 317 potassium isoascorbate and INS 318 calcium isoascorbate are in the Codex INS as antioxidants, but Codex expressly warns that INS inclusion does not imply evaluation by JECFA or approval for use. No separate JECFA ADI/specification or EFSA evaluation was located for either salt.
 - Do not call INS 317 and INS 318 official EU E-numbers. The EU positive list reviewed does not list them; the Australia/New Zealand Schedule 15 compilation dated 30 April 2026 does not list them either. Singapore's SFA guide dated 31 May 2024 does list both under Regulation 19(2)(a) at GMP, subject to its underlying Food Regulations.
 - Do not transfer the E315/E316 ADI to INS 317/318. Their relationship as erythorbate salts is a plausible chemical read-across, not an assessment performed by EFSA/JECFA in the records reviewed.
+- INS 388 / thiodipropionic acid has a JECFA ADI of 0–3 mg/kg bw/day from 1973; its latest JECFA toxicological evaluation remains historical even though the metals/arsenic specification was revised in 2003.
+- The E388 toxicology package is limited and old: the 1973 monograph describes a two-year rat study with groups of 20 and calls for biochemical and human observations. Preserve these gaps rather than presenting the ADI as based on modern studies.
+- FDA's 1979 SCOGS Type 2 conclusion for thiodipropionic acid was qualified: it did not identify a hazard at then-current use levels, but could not determine the effect of a significant increase in consumption.
+- Keep INS 388 (thiodipropionic acid) distinct from INS 389 (dilauryl thiodipropionate). Codex GSFA places them in one thiodipropionate group and expresses listed provisions as thiodipropionic acid; do not transfer individual compound identities or permissions without retaining the group wording and notes.
+- The reviewed Australia/New Zealand Schedule 15 and Schedule 16 instruments and EU Union List do not identify E388; the US has a separate GRAS provision under 21 CFR §182.3109 and packaging-migration provisions. Do not flatten these jurisdictions into a global approval flag.
 
 - E319–E321 are synthetic antioxidant additives, not antimicrobial preservatives. Keep TBHQ, BHA and BHT assessments and ADIs separate; do not transfer values between them. EFSA's BHA assessment records forestomach-specific findings and a potential endocrine-effects literature; its BHT assessment uses a two-generation reproductive-study NOAEL; TBHQ's 2016 EFSA output is a refined exposure assessment rather than a new toxicological re-evaluation.
 
