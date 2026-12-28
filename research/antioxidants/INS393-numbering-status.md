@@ -1,4 +1,4 @@
-# INS 393 / purported E393 — numbering status
+# INS 393–398 / purported E393–E398 — numbering gap
 
 **Record type:** Numbering-status note, not a substance-specific toxicology dossier.  
 **Checked:** 28 December 2026  
@@ -6,7 +6,7 @@
 
 ## Finding
 
-No food-additive identity is assigned to **INS 393** in the current Codex *Class Names and the International Numbering System for Food Additives* (CXG 36-1989), amended in 2025.
+No food-additive identities are assigned to **INS 393, 394, 395, 396, 397 or 398** in the current Codex *Class Names and the International Numbering System for Food Additives* (CXG 36-1989), amended in 2025.
 
 The official numerical list records:
 
@@ -14,7 +14,7 @@ The official numerical list records:
 - INS 399 — Calcium lactobionate
 - INS 400 — Alginic acid
 
-The listed sequence therefore jumps from 392 to 399. The current document's numerical list contains no INS 393 entry.
+The listed sequence therefore jumps directly from 392 to 399. The current document's numerical list contains none of INS 393–398.
 
 ## Important distinction: GSFA Note 393 is not INS 393
 
@@ -24,14 +24,14 @@ Do not mistake a GSFA note number for a food-additive identifier.
 
 ## JECFA and toxicology status
 
-The WHO JECFA database describes its coverage as including evaluations through the 102nd JECFA meeting (June 2026). No substance-specific E393 / INS 393 record was located in this research pass. Since no additive identity is established by the current Codex INS list, there is no defensible chemical name, CAS number, JECFA ADI, toxicological dossier or additive specification to attach to the number.
+The WHO JECFA database describes its coverage as including evaluations through the 102nd JECFA meeting (June 2026). No substance-specific record for E393 / INS 393, or any of the identifiers INS 394–398, was located in this research pass. Since no additive identity is established by the current Codex INS list, there is no defensible chemical name, CAS number, JECFA ADI, toxicological dossier or additive specification to attach to the number.
 
 This is **not** a toxicological conclusion that a substance is safe or unsafe. It is a numbering/identity finding. It also does not exclude the possibility that an unrelated substance, commercial ingredient or national regulatory entry may use the digits “393” in another context.
 
 ## FOSCH data-handling recommendation
 
-- Do not create an additive record named “E393” or assign a chemical identity, CAS number, function, ADI or hazard classification based on the number alone.
-- Keep the code as an unassigned / unresolved numbering reference if it is encountered in imported material.
+- Do not create additive records named “E393” through “E398”, or assign chemical identities, CAS numbers, functions, ADIs or hazard classifications based on these numbers alone.
+- Keep any of these codes as unassigned / unresolved numbering references if encountered in imported material.
 - Require an independently verified substance name and identifier before creating a toxicology profile.
 - Keep Codex INS allocation, JECFA evaluation, GSFA permission and national authorisation as separate fields.
 
@@ -43,4 +43,4 @@ This is **not** a toxicological conclusion that a substance is safe or unsafe. I
 
 ---
 
-**Conclusion:** E393 / INS 393 is not supported as a current assigned food-additive identity by the Codex INS list reviewed. No additive toxicology profile should be fabricated for this number.
+**Conclusion:** E393–E398 / INS 393–398 are not supported as currently assigned food-additive identities by the Codex INS list reviewed. No additive toxicology profiles should be fabricated for these numbers.
