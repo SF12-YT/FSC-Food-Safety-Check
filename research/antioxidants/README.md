@@ -14,6 +14,7 @@
 - [INS 388 — Thiodipropionic acid](E388-thiodipropionic-acid.md)
 - [INS 389 — Dilauryl thiodipropionate](E389-dilauryl-thiodipropionate.md)
 - [INS 390 — Distearyl thiodipropionate](E390-distearyl-thiodipropionate.md)
+- [E392 / INS 392 — Rosemary extracts](E392-rosemary-extracts.md)
 
 - [E322 and INS 323–324 — Lecithins, anoxomer and numbering caveat](E322-INS323-INS324.md)
 
@@ -53,6 +54,12 @@
 - No direct food-additive entry for INS 390 was located in the reviewed Australia/New Zealand Schedule 15/16 instruments or EU Regulation 1333/2008 Union List. Keep this separate from EU plastics FCM No. 368, which permits it as a plastic additive/polymer production aid subject to Group Restriction 14 (SML(T) 5 mg/kg food for the sum of the group substances and oxidation products).
 - US FDA sources identify distearyl thiodipropionate in specified food-contact/packaging provisions, including 21 CFR §§175.105, 175.300 and 181.24; these are not direct-food additive permissions.
 - INS 390 appears in the Codex INS list, but that inclusion does not establish approval. The current adopted GSFA THIODIPROPIONATES group contains INS 388 and INS 389 only, not INS 390.
+
+- E392 / INS 392 rosemary extracts are standardised antioxidant mixtures characterised by the sum of carnosic acid and carnosol; they are not interchangeable with ground rosemary herb or rosemary essential oil. JECFA's 2025 ADI is 0–0.6 mg/kg bw/day expressed as the sum of carnosic acid and carnosol, replacing the temporary 0–0.3 ADI from 2016/2019.
+- Preserve E392's marker-compound basis: JECFA ADI and relevant EU/Codex use levels may be expressed as carnosic acid plus carnosol, not whole extract mass. Compare like-for-like.
+- EFSA's 2018 E392 opinion was a refined exposure assessment, not a new toxicological ADI. It pre-dates the 2025 JECFA update.
+- Australia/New Zealand Schedule 15 lists E392 in multiple specified food categories with MPLs and conditions; EU Regulation 1333/2008 authorises it in selected categories. The US FDA inventory lists rosemary extract as a flavouring agent/adjuvant under §182.20; do not automatically equate that entry with the EU/Australia antioxidant permissions.
+- Codex INS 392 lists rosemary extract as an antioxidant, but 2026 committee proposals visible at Step 2 are draft proposals, not adopted GSFA food-use permissions.
 
 - E319–E321 are synthetic antioxidant additives, not antimicrobial preservatives. Keep TBHQ, BHA and BHT assessments and ADIs separate; do not transfer values between them. EFSA's BHA assessment records forestomach-specific findings and a potential endocrine-effects literature; its BHT assessment uses a two-generation reproductive-study NOAEL; TBHQ's 2016 EFSA output is a refined exposure assessment rather than a new toxicological re-evaluation.
 
