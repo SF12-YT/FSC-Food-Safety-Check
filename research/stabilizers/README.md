@@ -11,6 +11,7 @@
 - [INS 401 / E401 — Sodium alginate](INS401-sodium-alginate.md)
 - [INS 402 / E402 — Potassium alginate](INS402-potassium-alginate.md)
 - [INS 403 / E403 — Ammonium alginate](INS403-ammonium-alginate.md)
+- [INS 404 / E404 — Calcium alginate](INS404-calcium-alginate.md)
 
 ## Classification notes
 
@@ -19,6 +20,11 @@
 - INS/E401 sodium alginate (CAS 9005-38-3) is the sodium salt of alginic acid and is covered by the E400–E404 JECFA/EFSA group assessment, not a separate sodium-specific ADI. JECFA's 1992 group ADI is “not specified”; its 1997 sodium-alginate specification has substance-specific purity and microbiological criteria.
 - INS/E402 potassium alginate (CAS 9005-36-1) is covered by the same E400–E404 group ADI “not specified”, not a standalone potassium-specific ADI. JECFA's 1997 potassium-alginate specification is distinct from the sodium-alginate specification.
 - INS/E403 ammonium alginate (CAS 9005-34-9) is covered by the E400–E404 group ADI “not specified”; no standalone ammonium-specific ADI was identified. EFSA's genotoxicity conclusion relies on read-across because direct E403 genotoxicity studies were not available.
+- INS/E404 calcium alginate (CAS 9005-35-0) completes the E400–E404 group evaluated by JECFA in 1992 with an ADI “not specified”; it has no standalone calcium-alginate ADI.
+- EFSA found no direct genotoxicity studies for calcium alginate and relied on read-across from alginic acid and sodium alginate. No prenatal developmental toxicity studies were available for the group. Small dialysis-patient studies provide limited therapeutic-use tolerability context, not controlled food-additive evidence.
+- Australia/New Zealand Schedule 15 (30 April 2026) has no calcium-alginate/INS 404 category/MPL entry located, but Schedule 16 S16—2 lists calcium alginate (404) as permitted at GMP. This is a distinct permission route.
+- EU E404 is Group I quantum satis in eligible categories, with a jelly mini-cup prohibition, a specified injected-meat permission and 500 mg/kg for desserts/puddings in category 13.1.3. US 21 CFR §184.1187 specifies category maxima from 0.002% (baked goods) to 0.6% (egg products), with 0.3% for other food categories.
+- Codex GSFA identifies E404 in Table 3, allowing GMP use subject to Annex exclusions, with additional category-specific provisions and commodity-standard limitations.
 - Australia/New Zealand has no E403 category/MPL row located in Schedule 15, but Schedule 16 S16—2 lists ammonium alginate (403) as an additive permitted at GMP. Do not describe it as simply unpermitted.
 - EU E403 is in Group I at quantum satis for eligible categories and has a prohibition in jelly mini-cups; it also has a specified injected-meat preparation provision. The infant/young-child FSMP alginate entries do not list E403.
 - US 21 CFR §184.1133 sets maximum levels of 0.4% in confections/frostings, gravies/sauces and jams/jellies; 0.5% in fats/oils, gelatins/puddings and sweet sauces; and 0.1% in other food categories. Codex GSFA Table 3 includes INS 403 at GMP subject to its annex exclusions, with additional limited category provisions.
