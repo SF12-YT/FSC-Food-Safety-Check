@@ -68,6 +68,8 @@
 - No substance-specific JECFA ADI or specification was located in the current research pass. Do not invent or infer an ADI.
 - Record absence from the reviewed Australia/New Zealand Schedule 15, EU Union List and Codex GSFA search carefully; absence from a particular positive list is not the same as a universal safety conclusion or a fully researched prohibition.
 
+- E410 / INS 410 locust bean gum is a carob-seed galactomannan (CAS 9000-40-2). JECFA's ADI is “not specified”; its 2025 infant-formula assessment is concentration-specific. EFSA's 2017 general-population conclusion and 2023 infant-FSMP margin-of-exposure assessment must be kept separate. The EU E410 purity specification was revised by Regulation 2026/196, including lower toxic-element limits.
+
 ## Quality standards
 
 1. Keep INS functional class separate from jurisdiction-specific technological functions.
