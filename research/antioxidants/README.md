@@ -13,6 +13,7 @@
 - [INS 317–318 — Potassium and calcium isoascorbates](INS317-INS318.md)
 - [INS 388 — Thiodipropionic acid](E388-thiodipropionic-acid.md)
 - [INS 389 — Dilauryl thiodipropionate](E389-dilauryl-thiodipropionate.md)
+- [INS 390 — Distearyl thiodipropionate](E390-distearyl-thiodipropionate.md)
 
 - [E322 and INS 323–324 — Lecithins, anoxomer and numbering caveat](E322-INS323-INS324.md)
 
@@ -47,6 +48,11 @@
 - FDA lists dilauryl thiodipropionate under a 1979 SCOGS Report 79 Type 2 conclusion. Type 2 is qualified: it addresses then-current use levels and does not resolve the safety of a significant increase in consumption.
 - Keep INS 388 and INS 389 distinct, but retain Codex's THIODIPROPIONATES group-level provisions: the limits apply to the total content of group participants and are calculated as thiodipropionic acid; specified categories also use a fat/oil basis.
 - The reviewed Australia/New Zealand Schedule 15 and Schedule 16 instruments and EU Union List do not identify E389. US provisions distinguish direct-food GRAS use under 21 CFR §182.3280 from packaging migration/coating permissions under other CFR sections; keep these legal routes separate.
+- INS 390 / distearyl thiodipropionate (CAS 693-36-7) is a distinct antioxidant ester. JECFA's earlier 1961 conditional ADI was withdrawn in 1964 because the substance was not on permitted lists; its JECFA specification was also withdrawn. Do not assign a current ADI or inherit the E388/E389 ADI.
+- The 1973 JECFA monograph on thiodipropionic acid and dilauryl thiodipropionate explicitly did not apply its ADI to distearyl thiodipropionate. Later SCF food-contact and cosmetic-ingredient reviews used read-across from dilauryl ester data; these are not direct food-additive re-evaluations of INS 390.
+- No direct food-additive entry for INS 390 was located in the reviewed Australia/New Zealand Schedule 15/16 instruments or EU Regulation 1333/2008 Union List. Keep this separate from EU plastics FCM No. 368, which permits it as a plastic additive/polymer production aid subject to Group Restriction 14 (SML(T) 5 mg/kg food for the sum of the group substances and oxidation products).
+- US FDA sources identify distearyl thiodipropionate in specified food-contact/packaging provisions, including 21 CFR §§175.105, 175.300 and 181.24; these are not direct-food additive permissions.
+- INS 390 appears in the Codex INS list, but that inclusion does not establish approval. The current adopted GSFA THIODIPROPIONATES group contains INS 388 and INS 389 only, not INS 390.
 
 - E319–E321 are synthetic antioxidant additives, not antimicrobial preservatives. Keep TBHQ, BHA and BHT assessments and ADIs separate; do not transfer values between them. EFSA's BHA assessment records forestomach-specific findings and a potential endocrine-effects literature; its BHT assessment uses a two-generation reproductive-study NOAEL; TBHQ's 2016 EFSA output is a refined exposure assessment rather than a new toxicological re-evaluation.
 
