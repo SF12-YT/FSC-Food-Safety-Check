@@ -55,7 +55,7 @@ These reports indicate a possible allergenicity concern, not evidence that ordin
 
 ### 2023 follow-up: infants below 16 weeks and updated impurities
 
-EFSA's 2023 follow-up used a margin-of-exposure approach for infant and young-child uses. It identified a reference point of **1,400 mg/kg bw/day**, based on reduced blood zinc levels in a piglet study, for the assessment of infant/young-child FSMP uses.
+EFSA's 2023 follow-up used a margin-of-exposure approach for infant and young-child uses. It identified a reference point of **1,400 mg/kg bw/day**, based on reduced blood zinc levels in a piglet study, for the assessment of infant/young-child FSMP uses. EFSA stated that a margin of exposure (MOE) above 1 would not raise a safety concern.
 
 For infants below 16 weeks who consumed only foods for special medical purposes (category 13.1.5.1), EFSA reported:
 - MOEs below 1 for the regulatory maximum-level exposure scenario and for the maximum use level reported by industry;
