@@ -21,6 +21,7 @@ Do not treat:
 - [Acidity regulators research notes](acidity-regulators/README.md)
 - [Phosphates research notes](phosphates/README.md)
 - [Sequestrants and chelating agents research notes](sequestrants/README.md)
+- [Stabilizers research notes](stabilizers/README.md)
 - [E355–E357 adipic acid and adipates](acidity-regulators/E355-E357.md)
 - [E359 / INS 359 ammonium adipate](acidity-regulators/E359-ammonium-adipate.md)
 - [E363 / INS 363 succinic acid](acidity-regulators/E363-succinic-acid.md)
