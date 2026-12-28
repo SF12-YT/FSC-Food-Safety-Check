@@ -15,7 +15,7 @@
 - [INS 389 — Dilauryl thiodipropionate](E389-dilauryl-thiodipropionate.md)
 - [INS 390 — Distearyl thiodipropionate](E390-distearyl-thiodipropionate.md)
 - [E392 / INS 392 — Rosemary extracts](E392-rosemary-extracts.md)
-- [INS 393 — Numbering-status note (no assigned additive identity)](INS393-numbering-status.md)
+- [INS 393–398 — Numbering gap (no assigned additive identities)](INS393-numbering-status.md)
 
 - [E322 and INS 323–324 — Lecithins, anoxomer and numbering caveat](E322-INS323-INS324.md)
 
@@ -57,7 +57,7 @@
 - INS 390 appears in the Codex INS list, but that inclusion does not establish approval. The current adopted GSFA THIODIPROPIONATES group contains INS 388 and INS 389 only, not INS 390.
 
 - E392 / INS 392 rosemary extracts are standardised antioxidant mixtures characterised by the sum of carnosic acid and carnosol; they are not interchangeable with ground rosemary herb or rosemary essential oil.
-- INS 393 / purported E393 is documented as a numbering-status gap, not an additive dossier: the 2025-amended Codex INS numerical list proceeds from INS 392 to INS 399 and contains no INS 393 entry. Do not invent a chemical identity, CAS number, ADI or toxicity profile for the number. Distinguish GSFA Note 393 (a footnote about phosphate uses in quick-frozen scallop products) from an INS code. JECFA's 2025 ADI is 0–0.6 mg/kg bw/day expressed as the sum of carnosic acid and carnosol, replacing the temporary 0–0.3 ADI from 2016/2019.
+- INS 393–398 / purported E393–E398 are documented as a numbering gap, not additive dossiers: the 2025-amended Codex INS numerical list proceeds from INS 392 to INS 399 and contains none of INS 393–398. Do not invent chemical identities, CAS numbers, ADIs or toxicity profiles for these numbers. Distinguish GSFA Note 393 (a footnote about phosphate uses in quick-frozen scallop products) from an INS code. JECFA's 2025 ADI is 0–0.6 mg/kg bw/day expressed as the sum of carnosic acid and carnosol, replacing the temporary 0–0.3 ADI from 2016/2019.
 - Preserve E392's marker-compound basis: JECFA ADI and relevant EU/Codex use levels may be expressed as carnosic acid plus carnosol, not whole extract mass. Compare like-for-like.
 - EFSA's 2018 E392 opinion was a refined exposure assessment, not a new toxicological ADI. It pre-dates the 2025 JECFA update.
 - Australia/New Zealand Schedule 15 lists E392 in multiple specified food categories with MPLs and conditions; EU Regulation 1333/2008 authorises it in selected categories. The US FDA inventory lists rosemary extract as a flavouring agent/adjuvant under §182.20; do not automatically equate that entry with the EU/Australia antioxidant permissions.
