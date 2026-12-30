@@ -18,6 +18,7 @@
 - [E407a / INS 407a — Processed Eucheuma seaweed (PES)](E407a-processed-eucheuma-seaweed.md)
 - [Historical E408 — Furcellaran (identity and numbering clarification)](E408-furcellaran-status.md)
 - [E410 / INS 410 — Locust bean gum (carob bean gum)](E410-locust-bean-gum.md)
+- [E412 / INS 412 — Guar gum](E412-guar-gum.md)
 
 ## Classification notes
 
@@ -69,6 +70,8 @@
 - Record absence from the reviewed Australia/New Zealand Schedule 15, EU Union List and Codex GSFA search carefully; absence from a particular positive list is not the same as a universal safety conclusion or a fully researched prohibition.
 
 - E410 / INS 410 locust bean gum is a carob-seed galactomannan (CAS 9000-40-2). JECFA's ADI is “not specified”; its 2025 infant-formula assessment is concentration-specific. EFSA's 2017 general-population conclusion and 2023 infant-FSMP margin-of-exposure assessment must be kept separate. The EU E410 purity specification was revised by Regulation 2026/196, including lower toxic-element limits.
+
+- E412 / INS 412 guar gum (CAS 9000-30-0) is a guar-seed galactomannan distinct from locust bean gum (E410). JECFA's ADI is “not specified” (1975); EFSA's 2017 no-concern conclusion for general-population reported exposures does not cover the unresolved infant/young-child FSMP questions, for which its 2024 follow-up found the submitted evidence insufficient. EU Regulation 2026/196 withdrew or time-limited the named infant-category uses and tightened E412 purity criteria. Codex CCFA56 separately recommended revocation of infant-category provisions on technological-need grounds; the live GSFA page consulted remains labelled through CAC48 (2025).
 
 ## Quality standards
 
