@@ -23,6 +23,7 @@
 - [E414 / INS 414 — Gum arabic (acacia gum)](E414-gum-arabic.md)
 - [E415 / INS 415 — Xanthan gum](E415-xanthan-gum.md)
 - [E416 / INS 416 — Karaya gum (sterculia gum)](E416-karaya-gum.md)
+- [E417 / INS 417 — Tara gum](E417-tara-gum.md)
 
 ## Classification notes
 
@@ -84,6 +85,8 @@
 - E415 / INS 415 xanthan gum (CAS 11138-66-2) is a fermentation-derived *Xanthomonas campestris* polysaccharide, distinct from plant seed and exudate gums. JECFA's 2016 ADI is “not specified”; EFSA concluded no numerical ADI was needed and found no concern at assessed reported uses, but its refined 2017 exposure assessment covered 25 of 79 categories. EFSA's 2023 infant-FSMP follow-up assessed use up to 1,200 mg/L below 16 weeks (MOE 2.4) and explicitly excluded direct/ad libitum thickener uses. EU Regulation 2026/196 revised the E415 specification from 18 August 2026 and added a 10,000 mg/kg permission in young-child milk-based drinks subject to combined-use footnote (X).
 
 - E416 / INS 416 karaya gum (CAS 9000-36-6) is an acetylated *Sterculia*/*Cochlospermum* exudate polysaccharide. JECFA's 1988 ADI is “not specified”; EFSA's 2016 re-evaluation withdrew the former SCF ADI of 12.5 mg/kg bw/day, found no need for a numerical ADI and no concern at refined exposure, but noted sparse market-label data and adult abdominal discomfort at 7,000 mg/day. EFSA recommended limiting the EU identity to *Sterculia* because *Cochlospermum* gum had higher protein and insufficient toxicological characterisation; the November 2026 EU specification still lists both sources, without EFSA's recommended protein/TAMC/TYMC changes.
+
+- E417 / INS 417 tara gum (CAS 39300-88-4) is a *Caesalpinia spinosa* seed-endosperm galactomannan with a mannose:galactose ratio of about 3:1, distinct from E410/E412 and from tara flour (seed germ). JECFA's 1986 ADI is “not specified”; EFSA's 2017 review found no need for a numerical ADI and no concern at refined reported-use exposure, but use-level data covered only 11 of 67 authorised EU categories. Australia/New Zealand lists E417 at GMP in Schedule 16; EU Group I quantum satis is subject to restrictions including jelly mini-cups and dehydrated foods intended to rehydrate. U.S. status needs qualification: no CFR food-additive rule or FDA-filed GRAS notice was located, and the 1993 GRAS-affirmation petition filing is not itself FDA affirmation.
 
 ## Quality standards
 
