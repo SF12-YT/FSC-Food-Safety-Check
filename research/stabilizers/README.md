@@ -21,6 +21,7 @@
 - [E412 / INS 412 — Guar gum](E412-guar-gum.md)
 - [E413 / INS 413 — Tragacanth gum](E413-tragacanth-gum.md)
 - [E414 / INS 414 — Gum arabic (acacia gum)](E414-gum-arabic.md)
+- [E415 / INS 415 — Xanthan gum](E415-xanthan-gum.md)
 
 ## Classification notes
 
@@ -78,6 +79,8 @@
 - E413 / INS 413 tragacanth gum (CAS 9000-65-1) is an *Astragalus* stem/branch exudate, distinct from seed-endosperm galactomannans E410 and E412. JECFA's latest toxicological evaluation is 1985 with ADI “not specified”. EFSA's 2017 review found no need for a numerical ADI and no concern at refined exposure for reported uses, but that assessment covered only 5 of 70 authorised categories; it also noted possible protein-related hypersensitivity and recommended lower toxic-element limits and added microbiological criteria.
 
 - E414 / INS 414 gum arabic (CAS 9000-01-5) is an *Acacia* stem/branch exudate, distinct from seed galactomannans E410/E412 and exudate gum E413. JECFA's latest toxicological evaluation is 1989 with ADI “not specified”. EFSA's 2017 refined assessment covered 31 of 76 authorised categories; its 2019 infant follow-up found no reason for health concern at the assessed 10 mg/kg final-food nutrient-preparation carry-over. EU Regulation 2026/196 revised E414 purity criteria, including toxic elements, aluminium, protein, microbiological criteria and enzyme inactivation for infant/young-child uses.
+
+- E415 / INS 415 xanthan gum (CAS 11138-66-2) is a fermentation-derived *Xanthomonas campestris* polysaccharide, distinct from plant seed and exudate gums. JECFA's 2016 ADI is “not specified”; EFSA concluded no numerical ADI was needed and found no concern at assessed reported uses, but its refined 2017 exposure assessment covered 25 of 79 categories. EFSA's 2023 infant-FSMP follow-up assessed use up to 1,200 mg/L below 16 weeks (MOE 2.4) and explicitly excluded direct/ad libitum thickener uses. EU Regulation 2026/196 revised the E415 specification from 18 August 2026 and added a 10,000 mg/kg permission in young-child milk-based drinks subject to combined-use footnote (X).
 
 ## Quality standards
 
