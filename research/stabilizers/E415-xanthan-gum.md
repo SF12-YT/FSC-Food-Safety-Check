@@ -69,7 +69,7 @@ EFSA concluded that use in the assessed infant formulae for special medical purp
 
 Under the consolidated Regulation (EC) No 1333/2008, E415 is included in **Group I** and may be used at **quantum satis** in the food categories where Group I is authorised, subject to the relevant category conditions, exclusions and footnotes. This does not mean that E415 is authorised in every food.
 
-A specific infant-FSMP permission provides for use from birth onwards at up to **1,200 mg/kg or mg/L as specified by the relevant food-category provision**, in products based on amino acids or peptides intended for patients with gastrointestinal impairment, protein malabsorption or inborn errors of metabolism. Confirm the precise food category and legal unit before using the limit in a formulation record.
+A specific infant-FSMP permission provides for use from birth onwards at up to **1,200 mg/kg** in products based on amino acids or peptides intended for patients with gastrointestinal impairment, protein malabsorption or inborn errors of metabolism. This legal maximum-level unit is distinct from EFSA's 2023 description of the formula concentration as up to 1,200 mg/L; retain the unit attached to the source and assessment being recorded.
 
 Commission Regulation (EU) 2026/196 introduced a further E415 provision in:
 - **Food category 01.10 — milk-based drinks and similar products intended for young children:** **10,000 mg/kg**.
